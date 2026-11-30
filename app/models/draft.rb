@@ -33,7 +33,7 @@ class Draft < ApplicationRecord
   belongs_to :owner, foreign_key: :user_id, class_name: "User"
   has_many :draft_participants, counter_cache: :participants_count
   has_many :users, :through => :draft_participants
-  has_many :participant_picks, :through => :draft_participants
+  has_many :participant_picks
   has_many :transfer_portal_transactions
   has_many :transfer_portal_transaction_offerings, :through => :transfer_portal_transactions
   enum :status, DraftStatus.all.zip(DraftStatus.all).to_h
@@ -59,7 +59,7 @@ class Draft < ApplicationRecord
   def setup_picks!
     draft_participants.order(:draft_position).each do |draft_participant|
       rounds.times.with_index do |i|
-        draft_participant.participant_picks.create!(round: i + 1, pick_number: draft_participant.calculate_pick_number(i + 1))
+        draft_participant.participant_picks.create!(draft: self, round: i + 1, pick_number: draft_participant.calculate_pick_number(i + 1))
       end
     end
   end
