@@ -62,6 +62,7 @@ RSpec.describe Draft do
       expect(ParticipantPick.find_by(round: 1, pick_number: 2).draft_participant).to eq draft_participant_2
       expect(ParticipantPick.find_by(round: 2, pick_number: 3).draft_participant).to eq draft_participant_2
       expect(ParticipantPick.find_by(round: 2, pick_number: 4).draft_participant).to eq draft_participant_1
+      expect(draft.participant_picks.count).to eq 4 # each pick is saved with its draft_id
     end
   end
 

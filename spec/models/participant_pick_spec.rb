@@ -45,6 +45,7 @@ RSpec.describe ParticipantPick, type: :model do
       it 'fails validation' do
         record = ParticipantPick.new
         record.draft_participant = dp2
+        record.draft = draft
         record.cube_card_id = cube_card.id
         expect(record.valid?).to eq false
         expect(record.errors[:cube_card_id]).to include 'Card Is Not Available'
@@ -79,6 +80,7 @@ RSpec.describe ParticipantPick, type: :model do
       it "passes validation" do
         record = ParticipantPick.new
         record.draft_participant = dp2
+        record.draft = draft
         record.cube_card_id = cube_card.id
         expect(record.valid?).to eq true
       end
@@ -88,19 +90,16 @@ RSpec.describe ParticipantPick, type: :model do
       it "passes validation" do
         record = ParticipantPick.new
         record.draft_participant = dp2
+        record.draft = draft
         record.cube_card_id = nil
         expect(record.valid?).to eq true
       end
     end
   end
 
-  describe "draft_id" do
+  describe "per-draft uniqueness" do
     let(:cube_card) { create :cube_card, cube: cube }
     let!(:pick) { create :participant_pick, draft_participant: dp1, cube_card_id: cube_card.id, pick_number: 1 }
-
-    it "defaults to the drafter's draft" do
-      expect(pick.reload.draft_id).to eq draft.id
-    end
 
     # The database backstops, bypassing validations
     it "allows a card only once per draft" do

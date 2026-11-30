@@ -31,7 +31,7 @@
 #
 class ParticipantPick < ApplicationRecord
   belongs_to :draft_participant
-  belongs_to :draft, default: -> { draft_participant&.draft }
+  belongs_to :draft
   belongs_to :cube_card, optional: true
   # Lightweight cube card for the pick grid: only the columns a pick cell renders
   # (id, custom_color_identity, name). Preload this instead of cube_card: :card.
@@ -61,7 +61,7 @@ class ParticipantPick < ApplicationRecord
   private
 
   def availability
-    return unless cube_card_id.present?
+    return unless cube_card_id.present? && draft
 
     if draft.participant_picks.where(cube_card_id:).where.not(id:).exists?
       errors.add(:cube_card_id, 'Card Is Not Available')

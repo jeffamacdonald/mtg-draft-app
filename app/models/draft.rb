@@ -59,7 +59,7 @@ class Draft < ApplicationRecord
   def setup_picks!
     draft_participants.order(:draft_position).each do |draft_participant|
       rounds.times.with_index do |i|
-        draft_participant.participant_picks.create!(round: i + 1, pick_number: draft_participant.calculate_pick_number(i + 1))
+        draft_participant.participant_picks.create!(draft: self, round: i + 1, pick_number: draft_participant.calculate_pick_number(i + 1))
       end
     end
   end
