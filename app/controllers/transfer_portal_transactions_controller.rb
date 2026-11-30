@@ -101,8 +101,7 @@ class TransferPortalTransactionsController < ApplicationController
 	end
 
 	def holds_picks?(draft_participant, participant_pick_ids)
-		ids = Array(participant_pick_ids).uniq
-		draft_participant.participant_picks.where(id: ids).count == ids.size
+		draft_participant.participant_picks.where(id: participant_pick_ids).count == participant_pick_ids.size
 	end
 
 	# The other side of the trade
