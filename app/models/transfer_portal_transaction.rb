@@ -37,6 +37,15 @@ class TransferPortalTransaction < ApplicationRecord
 	end
 	scope :active, -> { where(status: ["pending", "accepted"]) }
 
+	# Whether this drafter is on either side of the trade
+	def involves?(draft_participant)
+		return false if draft_participant.nil?
+
+		offerer_id == draft_participant.id || transfer_portal_transaction_offerings.any? do |offering|
+			[ offering.sender_id, offering.receiver_id ].include?(draft_participant.id)
+		end
+	end
+
 	def receiving_participants
 		transfer_portal_transaction_offerings.map(&:receiver).uniq
 	end

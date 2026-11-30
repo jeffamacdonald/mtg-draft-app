@@ -1,6 +1,12 @@
 class TransferPortalTransactionsController < ApplicationController
 	before_action :set_draft, only: [:index, :create]
 	before_action :set_transfer_portal_transaction, only: [:accept, :cancel, :reject]
+	before_action :require_transfers_allowed, only: :create
+	before_action :authorize_offer, only: :create
+	before_action :require_counterparty, only: [ :accept, :reject ]
+	before_action :require_party, only: :cancel
+	before_action :require_pending, only: [ :accept, :reject ]
+	before_action :require_active, only: :cancel
 
 	def index
 		@draft_participant = @draft.draft_participants.find_by(user: current_user)
@@ -80,5 +86,63 @@ class TransferPortalTransactionsController < ApplicationController
 
 	def set_transfer_portal_transaction
 		@transfer_portal_transaction = TransferPortalTransaction.find params[:id]
+	end
+
+	# You offer as your own drafter, to another drafter in this draft, trading only
+	# picks that each side holds
+	def authorize_offer
+		offerer = @draft.draft_participants.find_by(user: current_user)
+		receiver = @draft.draft_participants.find_by(id: params[:draft_participant_id])
+		return if offerer && receiver && offerer != receiver &&
+			holds_picks?(offerer, params[:offerer_participant_pick_ids]) &&
+			holds_picks?(receiver, params[:offeree_participant_pick_ids])
+
+		reject_access(@draft)
+	end
+
+	def holds_picks?(draft_participant, participant_pick_ids)
+		draft_participant.participant_picks.where(id: participant_pick_ids).count == participant_pick_ids.size
+	end
+
+	# The other side of the trade
+	def require_counterparty
+		participant = current_trade_participant
+		return if participant != @transfer_portal_transaction.offerer && @transfer_portal_transaction.involves?(participant)
+
+		reject_access(@transfer_portal_transaction.draft)
+	end
+
+	# Either side of the trade
+	def require_party
+		return if @transfer_portal_transaction.involves?(current_trade_participant)
+
+		reject_access(@transfer_portal_transaction.draft)
+	end
+
+	def current_trade_participant
+		@transfer_portal_transaction.draft.draft_participants.find_by(user: current_user)
+	end
+
+	def require_transfers_allowed
+		reject_access(@draft, "Transfers are turned off for this draft.") unless @draft.transfers_allowed?
+	end
+
+	# Only an offer still awaiting an answer can be accepted or rejected
+	def require_pending
+		reject_closed_trade unless @transfer_portal_transaction.pending?
+	end
+
+	# A trade can be canceled until it is confirmed, rejected or already canceled
+	def require_active
+		reject_closed_trade unless @transfer_portal_transaction.pending? || @transfer_portal_transaction.accepted?
+	end
+
+	def reject_closed_trade
+		reject_access(@transfer_portal_transaction.draft, "This trade can no longer be changed that way.")
+	end
+
+	def reject_access(draft, message = "You can't do that with this trade.")
+		flash[:error] = message
+		redirect_to draft_path(draft), status: :see_other
 	end
 end

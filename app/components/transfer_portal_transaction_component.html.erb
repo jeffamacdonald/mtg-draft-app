@@ -17,7 +17,7 @@
 			<%= button_to "Reject", reject_transfer_portal_transaction_path(@transfer_portal_transaction), method: :post, class: "btn btn-block btn:hover btn-danger" %>
 		</div>
 	<% end %>
-	<% if @cancel_action %>
+	<% if show_cancel? %>
 		<%= button_to "Cancel", cancel_transfer_portal_transaction_path(@transfer_portal_transaction), method: :post, class: "btn btn-block btn:hover btn-primary" %>
 	<% end %>
 </div>
