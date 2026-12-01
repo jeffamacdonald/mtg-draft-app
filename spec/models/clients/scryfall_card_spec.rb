@@ -18,8 +18,8 @@ RSpec.describe Clients::ScryfallCard do
     )
   end
 
-  describe "#create_card!" do
-    subject { scryfall_card.create_card! }
+  describe "#card_attributes" do
+    subject { Card.create!(scryfall_card.card_attributes) }
 
     it "creates a card" do
       expect {

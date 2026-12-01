@@ -1,8 +1,8 @@
 module Clients
   class ScryfallCard < Struct.new(:count, :name, :layout, :scryfall_uri, :image_uri, :mana_cost, :cmc, :type_line, :oracle_text, :color_identity, :set, :power, :toughness, keyword_init: true)
 
-    def create_card!
-      Card.create!(
+    def card_attributes
+      {
         name: name,
         cost: mana_cost,
         cmc: cmc,
@@ -15,7 +15,7 @@ module Clients
         color_identity: parse_color_identity,
         default_set: set,
         type_line: type_line
-      )
+      }
     end
 
     private
