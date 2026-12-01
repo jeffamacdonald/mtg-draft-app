@@ -97,7 +97,11 @@ class DraftsController < ApplicationController
 
   # Searches and view switches only replace the cube list frame, so skip the rest of the page
   def cube_list_frame_request?
-    request.headers["Turbo-Frame"] == "cube_list" && @draft.status != DraftStatus.pending
+    cube_list_frame_header? && @draft.status != DraftStatus.pending
+  end
+
+  def cube_list_frame_header?
+    request.headers["Turbo-Frame"] == "cube_list"
   end
 
   def render_cube_list
@@ -108,7 +112,9 @@ class DraftsController < ApplicationController
   end
 
   def find_draft
-    @draft = Draft.with_full_associations.find(params[:id])
+    # The cube list doesn't need the pick grid's records, which are most of the load time
+    scope = cube_list_frame_header? ? Draft.includes(:cube) : Draft.with_full_associations
+    @draft = scope.find(params[:id])
   end
 
   def require_draft_owner
@@ -129,10 +135,12 @@ class DraftsController < ApplicationController
   def set_context
     @draft_participant = @draft.draft_participants.find { |p| p.user_id == current_user.id }
 
-    @context = MagicCardContext.for_active_draft(
-      draft: @draft, 
+    options = {
+      draft: @draft,
       draft_participant: @draft_participant,
-      text_only: current_user.default_display == "text", 
-      image_size: current_user.default_image_size)
+      text_only: current_user.default_display == "text",
+      image_size: current_user.default_image_size
+    }
+    @context = cube_list_frame_header? ? MagicCardContext.for_cube_list(**options) : MagicCardContext.for_active_draft(**options)
   end
 end
