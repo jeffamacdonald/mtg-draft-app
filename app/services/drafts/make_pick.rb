@@ -29,7 +29,7 @@ module Drafts
         draft.active_pick.enqueue_auto_pick_job
       end
       RemoveQueuedPicksJob.perform_later(pick)
-      Broadcast::DraftUpdateJob.perform_later(draft)
+      Broadcast::PickUpdateJob.perform_later(pick)
       pick
     end
 

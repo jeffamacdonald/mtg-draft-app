@@ -8,7 +8,7 @@ RSpec.describe Drafts::SkipActivePick do
 
   it "skips the final pick without emailing or failing for lack of a next pick" do
     expect(PickMailer).not_to receive(:skipped_email)
-    expect(Broadcast::DraftUpdateJob).to receive(:perform_later)
+    expect(Broadcast::PickUpdateJob).to receive(:perform_later)
 
     described_class.call(participant_pick: active_pick)
 
@@ -23,7 +23,7 @@ RSpec.describe Drafts::SkipActivePick do
 
     it "still broadcasts and enqueues the next turn" do
       allow(PickMailer).to receive(:skipped_email).and_raise(StandardError, "mail down")
-      expect(Broadcast::DraftUpdateJob).to receive(:perform_later)
+      expect(Broadcast::PickUpdateJob).to receive(:perform_later)
       expect(draft).to receive(:enqueue_skip_job)
       expect_any_instance_of(ParticipantPick).to receive(:enqueue_auto_pick_job)
       allow(active_pick).to receive(:draft).and_return(draft)

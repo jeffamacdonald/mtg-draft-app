@@ -32,6 +32,18 @@ RSpec.describe "GET /drafts/:id (active draft cube list)", type: :request do
     expect(card_ids_in_page).not_to include(hidden.id)
   end
 
+  it "subscribes to the streams and renders the targets that pick broadcasts use" do
+    participant = create(:draft_participant, draft: draft, user: user)
+
+    get draft_path(draft)
+
+    [ draft, [ draft, user ] ].each do |streamables|
+      expect(response.body).to include(Turbo::StreamsChannel.signed_stream_name(streamables))
+    end
+    expect(response.body).to include(%(id="draft_#{draft.id}_timer"), %(id="draft_#{draft.id}_pick_list_header"))
+    expect(response.body).to include(picks_draft_participant_path(participant))
+  end
+
   it "filters the cube list by the search query" do
     elf = add_card(name: "Elf", cmc: 2)
     giant = add_card(name: "Giant", cmc: 5)

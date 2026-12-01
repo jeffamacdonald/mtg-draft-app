@@ -2,7 +2,7 @@
 <% if @draft.status == DraftStatus.pending %>
   <%= render "pending" %>
 <% else %>
-  <%= turbo_stream_from current_user %>
+  <%= turbo_stream_from @draft, current_user %>
   <%= render(TitleCardComponent.new(title: @draft.name)) %>
   <% if @context.draft_participant.present? %>
     <div class="d-flex mb-2 justify-content-center gap-2">
@@ -13,7 +13,7 @@
       <% end %>
     </div>
   <% end %>
-  <div id="draft_<%= @draft.id %>_show_body">
+  <div id="draft_<%= @draft.id %>_show_body" data-controller="refresh-on-return" data-refresh-on-return-after-value="60000">
     <%= render 'drafts/show_body', draft: @draft, context: @context, filter_params: filter_params, cube_cards: @cube_cards, ignored_terms: @filter_query.ignored %>
   </div>
 <% end %>

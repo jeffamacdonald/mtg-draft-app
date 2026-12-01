@@ -31,7 +31,7 @@ RSpec.describe SkipActiveParticipantJob, type: :job do
       draft.reload
       expect(PickMailer).to receive(:skipped_email).with(dp2, dp1.user).and_call_original
       expect_any_instance_of(ActionMailer::MessageDelivery).to receive(:deliver_now)
-      expect(Broadcast::DraftUpdateJob).to receive(:perform_later).with(draft)
+      expect(Broadcast::PickUpdateJob).to receive(:perform_later).with(participant_pick_5)
       expect(draft).to receive(:enqueue_skip_job)
       expect_any_instance_of(ParticipantPick).to receive(:enqueue_auto_pick_job)
       allow(participant_pick_5).to receive(:draft_participant).and_return(dp2)
@@ -52,7 +52,7 @@ RSpec.describe SkipActiveParticipantJob, type: :job do
       it "does not email the user" do
         draft.reload
         expect(PickMailer).not_to receive(:skipped_email)
-        expect(Broadcast::DraftUpdateJob).to receive(:perform_later).with(draft)
+        expect(Broadcast::PickUpdateJob).to receive(:perform_later).with(participant_pick_6)
         expect(draft).to receive(:enqueue_skip_job)
         allow(participant_pick_6).to receive(:draft).and_return(draft)
 

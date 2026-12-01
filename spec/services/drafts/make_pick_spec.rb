@@ -25,7 +25,7 @@ RSpec.describe Drafts::MakePick do
         allow(draft).to receive(:active_pick).and_return(participant_pick_1, participant_pick_2)
         expect(participant_pick_2).to receive(:enqueue_auto_pick_job)
         expect(RemoveQueuedPicksJob).to receive(:perform_later).with(participant_pick_1)
-        expect(Broadcast::DraftUpdateJob).to receive(:perform_later).with(draft)
+        expect(Broadcast::PickUpdateJob).to receive(:perform_later).with(participant_pick_1)
 
         subject
 
@@ -119,7 +119,7 @@ RSpec.describe Drafts::MakePick do
 
       it "rejects the pick without advancing the draft or enqueuing jobs" do
         expect(RemoveQueuedPicksJob).not_to receive(:perform_later)
-        expect(Broadcast::DraftUpdateJob).not_to receive(:perform_later)
+        expect(Broadcast::PickUpdateJob).not_to receive(:perform_later)
 
         expect { subject }.to raise_error(described_class::StalePick)
         expect(later_pick.reload.cube_card).to be_nil
@@ -144,7 +144,7 @@ RSpec.describe Drafts::MakePick do
 
       it "raises without changing the draft or enqueuing jobs" do
         expect(RemoveQueuedPicksJob).not_to receive(:perform_later)
-        expect(Broadcast::DraftUpdateJob).not_to receive(:perform_later)
+        expect(Broadcast::PickUpdateJob).not_to receive(:perform_later)
 
         expect { subject }.to raise_error(ActiveRecord::RecordInvalid)
         expect(open_pick.reload.cube_card).to be_nil
@@ -162,7 +162,7 @@ RSpec.describe Drafts::MakePick do
         allow(draft).to receive(:with_lock).and_wrap_original do |original, &block|
           original.call(&block).tap { events << :released }
         end
-        allow(Broadcast::DraftUpdateJob).to receive(:perform_later) { events << :broadcast }
+        allow(Broadcast::PickUpdateJob).to receive(:perform_later) { events << :broadcast }
 
         subject
 
