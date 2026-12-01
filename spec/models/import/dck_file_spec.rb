@@ -84,6 +84,29 @@ RSpec.describe Import::DckFile do
       end
     end
 
+    context "with several copies of a card and values that need casting" do
+      let(:bolt) { Import::Card.new(count: 3, name: "Lightning Bolt", set: "LEB") }
+      let(:import_cards) { [ bolt, bolt.dup.tap { |line| line.count = 1 }, bob ] }
+      let(:expected_scryfall_params) { { identifiers: import_cards.map { |line| { name: line.name, set: line.set } } } }
+      let(:bob_card_hash) { super().merge(power: "*", toughness: "1+*", cmc: 2.0) }
+
+      it "creates one card per name and one cube card per copy, in a few queries" do
+        queries = []
+        counter = ->(*, payload) { queries << payload[:sql] unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
+        cube
+
+        expect {
+          ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { subject }
+        }.to change { Card.count }.by(2).and change { CubeCard.count }.by(5)
+
+        expect(queries.size).to eq(4)
+        expect(cube.cube_cards.joins(:card).group("cards.name").count).to eq("Lightning Bolt" => 4, "Dark Confidant" => 1)
+        expect(cube.cube_cards.pluck(:soft_delete).uniq).to eq([ false ])
+        expect(Card.find_by(name: "Dark Confidant")).to have_attributes(power: 0, toughness: 1, cmc: 2)
+        expect(Card.find_by(name: "Lightning Bolt")).to have_attributes(power: nil, toughness: nil)
+      end
+    end
+
     context "when no cards yet exist" do
       it "creates card records, cube card records, and returns true" do
         expect {

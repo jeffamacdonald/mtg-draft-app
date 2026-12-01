@@ -34,28 +34,34 @@ module Import
     end
 
     def create_new_cards!(scryfall_cards)
-      scryfall_cards.each do |scryfall_card|
-        next if ::Card.where(name: scryfall_card.name).exists?
+      existing_names = cards_by_name(scryfall_cards).keys.to_set
+      new_cards = scryfall_cards.uniq(&:name).reject { |scryfall_card| existing_names.include?(scryfall_card.name) }
+      return if new_cards.empty?
 
-        scryfall_card.create_card!
-      end
+      ::Card.insert_all!(new_cards.map(&:card_attributes))
     end
 
+    # One row per copy, so that each copy can be drafted
     def create_cube_cards!(scryfall_cards)
-      scryfall_cards.each do |scryfall_card|
-        existing_card = ::Card.find_by(name: scryfall_card.name)
-        scryfall_card.count.times do
-          CubeCard.create!(
-            cube: cube,
-            card: existing_card,
-            count: scryfall_card.count,
-            custom_image: scryfall_card.image_uri,
-            custom_cmc: existing_card.cmc,
-            custom_color_identity: existing_card.color_identity.color_identities,
-            custom_set: scryfall_card.set
-          )
-        end
+      cards = cards_by_name(scryfall_cards)
+      rows = scryfall_cards.flat_map do |scryfall_card|
+        card = cards.fetch(scryfall_card.name)
+        row = {
+          cube_id: cube.id,
+          card_id: card.id,
+          count: scryfall_card.count,
+          custom_image: scryfall_card.image_uri,
+          custom_cmc: card.cmc,
+          custom_color_identity: card.color_identity.color_identities,
+          custom_set: scryfall_card.set
+        }
+        [ row ] * scryfall_card.count
       end
+      CubeCard.insert_all!(rows) if rows.any?
+    end
+
+    def cards_by_name(scryfall_cards)
+      ::Card.where(name: scryfall_cards.map(&:name)).index_by(&:name)
     end
   end
 end

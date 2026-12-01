@@ -1,21 +1,22 @@
 module Clients
   class ScryfallCard < Struct.new(:count, :name, :layout, :scryfall_uri, :image_uri, :mana_cost, :cmc, :type_line, :oracle_text, :color_identity, :set, :power, :toughness, keyword_init: true)
 
-    def create_card!
-      Card.create!(
+    def card_attributes
+      {
         name: name,
         cost: mana_cost,
-        cmc: cmc,
+        cmc: cmc&.to_i,
         card_text: oracle_text,
         layout: layout,
-        power: power,
-        toughness: toughness,
+        # Values such as "*" and "1+*" count as 0 and 1
+        power: power&.to_i,
+        toughness: toughness&.to_i,
         default_image: image_uri,
         scryfall_uri: scryfall_uri,
         color_identity: parse_color_identity,
         default_set: set,
         type_line: type_line
-      )
+      }
     end
 
     private
