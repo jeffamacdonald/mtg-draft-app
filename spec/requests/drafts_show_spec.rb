@@ -55,6 +55,13 @@ RSpec.describe "GET /drafts/:id (active draft cube list)", type: :request do
     expect(card_ids_in_page).not_to include(elf.id)
   end
 
+  # Browsers restore the last typed value on reload, which would hide an Advanced search
+  it "stops the browser from restoring an old value into the search box" do
+    get draft_path(draft, filters: { query: "mv>=4" })
+
+    expect(response.body[/<input[^>]*data-filterable-target="search"[^>]*>/]).to include('autocomplete="off"', 'value="mv&gt;=4"')
+  end
+
   it "groups cards into color sections in display order" do
     add_card(name: "W Card", color: [ "W" ])
     add_card(name: "U Card", color: [ "U" ])
