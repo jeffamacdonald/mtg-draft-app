@@ -134,6 +134,29 @@ RSpec.describe "GET /drafts/:id (active draft cube list)", type: :request do
     end
   end
 
+  describe "cube list frame requests" do
+    let!(:card) { add_card(name: "Framed Card") }
+
+    it "renders only the cube list, filtered, without the rest of the page" do
+      other = add_card(name: "Other Card")
+
+      get draft_path(draft, filters: { query: "Framed" }), headers: { "Turbo-Frame" => "cube_list" }
+
+      expect(response).to be_successful
+      expect(response.body).to include('<turbo-frame id="cube_list"')
+      expect(card_ids_in_page).to eq([ card.id ])
+      expect(card_ids_in_page).not_to include(other.id)
+      expect(response.body).not_to include("draft_#{draft.id}_pick_list", "draft_#{draft.id}_timer", "<head")
+    end
+
+    it "renders the whole page for a normal visit" do
+      get draft_path(draft)
+
+      expect(response.body).to include('<turbo-frame id="cube_list"', "draft_#{draft.id}_pick_list", "draft_#{draft.id}_timer")
+      expect(card_ids_in_page).to eq([ card.id ])
+    end
+  end
+
   describe "picked cards" do
     let(:participant) { create(:draft_participant, draft: draft) }
     let!(:picked) { add_card(name: "Picked Card") }
