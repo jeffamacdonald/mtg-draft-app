@@ -31,8 +31,6 @@ class Card < ApplicationRecord
   has_many :cube_cards
   has_many :cubes, :through => :cube_cards
 
-  scope :with_names, ->(card_names) { where(name: card_names) }
-
   delegate :land?, :colorless?, :white?, :blue?, :black?, :red?, :green?, to: :color_identity
 
   def color_identity

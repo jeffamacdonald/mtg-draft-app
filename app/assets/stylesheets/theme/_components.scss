@@ -114,3 +114,7 @@ $link-on-parchment: #7a1f1f;
 
 // Lets a flex item shrink below its content width (so a .table-responsive inside scrolls instead of overflowing both sides).
 .min-w-0 { min-width: 0; }
+
+// A status shown after a submit button while Turbo, which disables the button, sends the form
+.submit-status { display: none; }
+.btn:disabled ~ .submit-status { display: block; }

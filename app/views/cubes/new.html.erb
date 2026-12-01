@@ -18,6 +18,10 @@
     <div class="row">
       <div class="col-12">
         <%= render(ButtonComponent.new(variation: :primary, classes: "mb-2 mt-2")) { "Import" } %>
+        <div class="submit-status mb-2" role="status">
+          <div class="spinner-border" aria-hidden="true"></div>
+          <div>Importing cards. This can take a little while.</div>
+        </div>
       </div>
     </div>
   <% end %>

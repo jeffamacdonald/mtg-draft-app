@@ -10,6 +10,8 @@ class CardSanitizer
         sanitize_adventure(card_data)
       when 'flip'
         sanitize_flip(card_data)
+      when "reversible_card"
+        sanitize_reversible(card_data)
       else
         sanitize_default(card_data)
       end
@@ -36,7 +38,7 @@ class CardSanitizer
 
     def sanitize_transform(card_data, name)
       front, back = card_data[:card_faces]
-      selected_face = front[:name] == name ? front : back
+      selected_face = back[:name] == name ? back : front
 
       card_data[:name] = selected_face[:name]
       card_data[:mana_cost] = selected_face[:mana_cost]
@@ -67,6 +69,14 @@ class CardSanitizer
 
       card_data[:name] = top[:name]
       card_data[:oracle_text] = "#{top[:oracle_text]}\n#{bottom[:oracle_text]}"
+      sanitize_default(card_data)
+    end
+
+    # Each side is printed as a card of its own, with nothing but color identity shared
+    def sanitize_reversible(card_data)
+      front = card_data[:card_faces].first
+
+      card_data.merge!(front.slice(:name, :mana_cost, :cmc, :type_line, :oracle_text, :power, :toughness, :image_uris))
       sanitize_default(card_data)
     end
 

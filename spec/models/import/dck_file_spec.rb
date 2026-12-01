@@ -165,7 +165,7 @@ RSpec.describe Import::DckFile do
         end
       end
 
-      context "when matching cube cards exist" do
+      context "when a cube card already exists for the same card and set" do
         let!(:bolt_card) do
           create(:card,
             name: "Lightning Bolt",
@@ -193,12 +193,13 @@ RSpec.describe Import::DckFile do
           )
         end
 
-        it "does NOT create card record, creates cube card record from cube card data, and returns true" do
+        it "reuses the card record and saves the image of the version being imported" do
           expect {
             expect(subject).to eq true
           }.to not_change { Card.count }
             .and change { CubeCard.count }.by(2)
-          expect(scryfall_stub).not_to have_been_requested
+          expect(scryfall_stub).to have_been_requested
+          expect(CubeCard.where(cube: cube).pluck(:custom_image)).to contain_exactly("httpblah", "httpblahnormal")
         end
       end
     end

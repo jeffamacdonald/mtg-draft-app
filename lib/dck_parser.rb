@@ -16,17 +16,22 @@ class DckParser
   private
 
   def parse_file
-    open_file_content.each do |line|
-      count, set, name = split_line(line)
+    open_file_content.each.with_index(1) do |line, line_number|
+      next if line.strip.empty?
+
+      count, set, collector_number, name = split_line(line)
+      next add_unreadable_line(line, line_number) if set.nil?
+
       validate_name(name)
       validate_count(count&.to_i, name)
       validate_set(set, name)
 
       if valid?(name)
         import_cards << Import::Card.new(
-          :count => count&.to_i,
-          :set => set,
-          :name => parse_name(name)
+          count: count&.to_i,
+          set: set,
+          collector_number: collector_number,
+          name: parse_name(name)
         )
       end
     end
@@ -34,7 +39,14 @@ class DckParser
 
   def split_line(line)
     initial_split = line.gsub("\n","").gsub("\r","").split(Regexp.union([' [','] ']))
-    [initial_split[0], initial_split[1].split(":").first, initial_split[2]]
+    set, collector_number = initial_split[1]&.split(":")
+    [ initial_split[0], set, collector_number, initial_split[2] ]
+  end
+
+  def add_unreadable_line(line, line_number)
+    invalid_records << Import::InvalidRecord.new(
+      name: "Line #{line_number}",
+      error_message: "Could not be read: \"#{line.strip}\"")
   end
 
   def valid?(name)
@@ -76,11 +88,10 @@ class DckParser
   end
 
   def open_file_content
-    if dck_file.attached?
-      file_path = ActiveStorage::Blob.service.send(:path_for, dck_file.key)
-      File.open(file_path)
-    else
-      raise "No file attached"
-    end
+    raise "No file attached" if dck_file.blank?
+
+    # Read into memory; the upload isn't kept. Uploads arrive as binary, and card names
+    # can have accented characters.
+    dck_file.read.force_encoding(Encoding::UTF_8).each_line
   end
 end

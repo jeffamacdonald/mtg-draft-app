@@ -178,4 +178,97 @@ RSpec.describe Clients::Scryfall do
       expect(subject).to match_array(expected_response)
     end
   end
+
+  describe '#get_card_list matching results to lines' do
+    def printing(name, set, number, **attrs)
+      { name: name, set: set, collector_number: number, layout: "normal", image_uris: { normal: "#{set}-#{number}" } }.merge(attrs)
+    end
+
+    def line(name, set, number = nil, count: 1)
+      Import::Card.new(count: count, name: name, set: set, collector_number: number)
+    end
+
+    def import(lines, data)
+      stub_request(:post, "#{described_class::BASE_URL}/cards/collection")
+        .to_return(status: 200, body: { data: data, not_found: [] }.to_json, headers: {})
+      described_class.new.get_card_list(lines)
+    end
+
+    it "asks for a line with a version number by set and number" do
+      import([ line("Mana Crypt", "2XM", "361") ], [])
+
+      expect(a_request(:post, "#{described_class::BASE_URL}/cards/collection")
+        .with(body: { identifiers: [ { set: "2XM", collector_number: "361" } ] })).to have_been_made
+    end
+
+    it "gives each version of a card its own image and count" do
+      cards, errors = import(
+        [ line("Mana Crypt", "2XM", "361", count: 2), line("Mana Crypt", "2XM", "270") ],
+        [ printing("Mana Crypt", "2xm", "270"), printing("Mana Crypt", "2xm", "361") ])
+
+      expect(errors).to be_empty
+      expect(cards.map { |c| [ c.image_uri, c.count ] }).to eq([ [ "2xm-361", 2 ], [ "2xm-270", 1 ] ])
+    end
+
+    it "does not confuse a name that contains another" do
+      cards, _ = import(
+        [ line("Balance", "AAA", count: 3), line("Restore Balance", "AAA") ],
+        [ printing("Restore Balance", "aaa", "2"), printing("Balance", "aaa", "1") ])
+
+      expect(cards.map { |c| [ c.name, c.count ] }).to eq([ [ "Balance", 3 ], [ "Restore Balance", 1 ] ])
+    end
+
+    it "reports a number that belongs to a different card" do
+      cards, errors = import([ line("Mana Crypt", "2XM", "129") ], [ printing("Grim Lavamancer", "2xm", "129") ])
+
+      expect(cards).to be_empty
+      expect(errors).to eq([ "Mana Crypt [2XM:129] was not found." ])
+    end
+
+    it "ignores accents and case in names" do
+      cards, errors = import([ line("lim-dul's vault", "ALL", "1") ], [ printing("Lim-Dûl's Vault", "all", "1") ])
+
+      expect(errors).to be_empty
+      expect(cards.size).to eq(1)
+    end
+
+    it "accepts the alternate name printed on a version and keeps the card's real name" do
+      cards, errors = import(
+        [ line("Hadoken", "SLD", "675") ],
+        [ printing("Lightning Bolt", "sld", "675", flavor_name: "Hadoken") ])
+
+      expect(errors).to be_empty
+      expect(cards.first.name).to eq("Lightning Bolt")
+      expect(cards.first.image_uri).to eq("sld-675")
+    end
+
+    it "imports the front side of a reversible card" do
+      faces = [ "Scavenger Regent", "Exude Toxin" ].map do |face|
+        { name: face, mana_cost: "{3}{B}", cmc: 4.0, type_line: "Creature — Dragon", oracle_text: "Flying", power: "4", toughness: "4", image_uris: { normal: face } }
+      end
+      data = { name: "Scavenger Regent // Exude Toxin // Scavenger Regent", set: "tdm", collector_number: "379",
+        layout: "reversible_card", color_identity: [ "B" ], card_faces: faces }
+
+      cards, errors = import([ line("Scavenger Regent", "TDM", "379") ], [ data ])
+
+      expect(errors).to be_empty
+      expect(cards.first.to_h).to include(name: "Scavenger Regent", cmc: 4.0, type_line: "Creature — Dragon",
+        image_uri: "Scavenger Regent", color_identity: [ "B" ])
+    end
+
+    [ "Delver of Secrets // Insectile Aberration", "Delver of Secrets" ].each do |listed_name|
+      it "imports the front face for a card listed as #{listed_name}" do
+        faces = [ "Delver of Secrets", "Insectile Aberration" ].map do |face|
+          { name: face, mana_cost: "{U}", type_line: "Creature", colors: [ "U" ], image_uris: { normal: face } }
+        end
+        data = printing("Delver of Secrets // Insectile Aberration", "isd", "51", layout: "transform", card_faces: faces)
+
+        cards, errors = import([ line(listed_name, "ISD", "51") ], [ data ])
+
+        expect(errors).to be_empty
+        expect(cards.first.name).to eq("Delver of Secrets")
+        expect(cards.first.image_uri).to eq("Delver of Secrets")
+      end
+    end
+  end
 end
