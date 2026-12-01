@@ -1,9 +1,45 @@
 require 'rails_helper'
 
 RSpec.describe CubeCardsController, type: :request do
+  describe "another user's cube card" do
+    let(:cube_card) { create(:cube_card) }
+
+    before { sign_in create(:user) }
+
+    def expect_rejection
+      expect(response).to redirect_to(cube_path(cube_card.cube))
+      expect(flash[:error]).to eq("Only the cube owner can change its cards.")
+    end
+
+    it "can be viewed" do
+      cube_card.card.update!(scryfall_uri: "https://example.com/card") # so no lookup is made
+      get cube_card_path(cube_card)
+
+      expect(response).to be_successful
+    end
+
+    it "can't be opened for editing" do
+      get edit_cube_card_path(cube_card)
+
+      expect_rejection
+    end
+
+    it "can't be updated" do
+      params = { cube_card: { custom_image: "someone_else.jpg", custom_color_identity: [ "B" ] } }
+
+      expect { patch cube_card_path(cube_card), params: params }.not_to change { cube_card.reload.attributes }
+      expect_rejection
+    end
+
+    it "can't be deleted" do
+      expect { delete cube_card_path(cube_card) }.not_to change { cube_card.reload.soft_delete }
+      expect_rejection
+    end
+  end
+
   describe 'GET #edit' do
     let(:cube_card) { create(:cube_card) }
-    let(:user) { create(:user) }
+    let(:user) { cube_card.cube.owner }
 
     before do
       sign_in user
@@ -28,7 +64,7 @@ RSpec.describe CubeCardsController, type: :request do
         }
       }
     end
-    let(:user) { create(:user) }
+    let(:user) { cube_card.cube.owner }
 
     before do
       sign_in user
@@ -89,7 +125,7 @@ RSpec.describe CubeCardsController, type: :request do
 
   describe 'DELETE #destroy' do
     let!(:cube_card) { create(:cube_card) }
-    let(:user) { create(:user) }
+    let(:user) { cube_card.cube.owner }
 
     before do
       sign_in user
