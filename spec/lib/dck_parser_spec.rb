@@ -11,26 +11,22 @@ RSpec.describe DckParser do
         f.close
       end
     end
-    let(:cube) { create(:cube) }
     let(:expected_cards) do
       [
-        Import::Card.new(count: 1, set: "LEB", name: "Lightning Bolt"),
-        Import::Card.new(count: 1, set: "RAV1", name: "Dark Confidant")
+        Import::Card.new(count: 1, set: "LEB", collector_number: "123", name: "Lightning Bolt"),
+        Import::Card.new(count: 1, set: "RAV1", collector_number: "321", name: "Dark Confidant")
       ]
     end
     let(:expected_errors) do
       []
     end
 
-    before do
-      cube.import_file.attach(file.open)
-    end
-
     after do
       file.unlink
     end
 
-    subject { described_class.new(cube.import_file).call }
+    # Uploads are read as binary
+    subject { described_class.new(File.open(file.path, "rb")).call }
 
     context 'when file is valid' do
       it 'parses cards' do
@@ -39,9 +35,50 @@ RSpec.describe DckParser do
       end
     end
 
+    context "with accented characters in a name" do
+      let(:line1) { "1 [ALL:1] Lim-Dûl's Vault" }
+
+      it "reads them as UTF-8" do
+        expect(subject.first.first.name).to eq("Lim-Dûl's Vault")
+      end
+    end
+
+    context "with no file" do
+      subject { described_class.new(nil).call }
+
+      it "raises" do
+        expect { subject }.to raise_error("No file attached")
+      end
+    end
+
+    context "with blank lines" do
+      let(:line1) { "1 [LEB:123] Lightning Bolt\n\n   " }
+
+      it "skips them" do
+        expect(subject.first).to match_array(expected_cards)
+        expect(subject.last).to be_empty
+      end
+    end
+
+    context "when a line has no version number" do
+      let(:line1) { "1 [LEB] Lightning Bolt" }
+
+      it "parses it without one" do
+        expect(subject.first.first).to eq(Import::Card.new(count: 1, set: "LEB", name: "Lightning Bolt"))
+      end
+    end
+
+    context "when a line can't be read" do
+      let(:line1) { "Lightning Bolt" }
+
+      it "reports the line" do
+        expect(subject.last).to eq([ Import::InvalidRecord.new("Line 1", 'Could not be read: "Lightning Bolt"') ])
+      end
+    end
+
     context "with invalid line" do
       let(:expected_cards) do
-        [Import::Card.new(count: 1, set: "RAV1", name: "Dark Confidant")]
+        [ Import::Card.new(count: 1, set: "RAV1", collector_number: "321", name: "Dark Confidant") ]
       end
 
       context 'when one line has invalid count' do

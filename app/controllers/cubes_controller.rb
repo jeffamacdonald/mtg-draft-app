@@ -27,9 +27,7 @@ class CubesController < ApplicationController
   def create
     ActiveRecord::Base.transaction do
       cube = Cube.create(create_params)
-      file = create_params[:import_file]
-      cube.import_file.attachment.blob.upload(file.tempfile.open)
-      import_cards, invalid_records = DckParser.new(cube.import_file).call
+      import_cards, invalid_records = DckParser.new(params[:cube][:import_file]).call
       if invalid_records.present?
         error_messages = invalid_records.map { |record| "#{record.name}: #{record.error_message}"}.join(", ").truncate_bytes(3000)
         raise "Failed to import cube: #{error_messages}"
@@ -56,10 +54,7 @@ class CubesController < ApplicationController
   end
 
   def create_params
-    params.require(:cube).permit(
-      :name,
-      :import_file
-    ).merge(owner: current_user)
+    params.require(:cube).permit(:name).merge(owner: current_user)
   end
 
   def set_display_defaults

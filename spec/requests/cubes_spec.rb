@@ -143,6 +143,29 @@ RSpec.describe CubesController, type: :request do
       end
     end
 
+    context "with the uploaded file" do
+      before { allow(DckParser).to receive(:new).and_call_original }
+
+      let(:expected_scryfall_params) do
+        { identifiers: [ { set: "LEB", collector_number: "128" }, { set: "RAV", collector_number: "142" } ] }
+      end
+      let(:bolt_card_hash) { super().merge(collector_number: "128") }
+      let(:bob_card_hash) { super().merge(collector_number: "142") }
+
+      it "imports it without storing a copy" do
+        expect { post cubes_path, params: valid_params }
+          .to change { CubeCard.count }.by(2)
+          .and not_change { ActiveStorage::Blob.count }
+      end
+
+      it "reports a missing file" do
+        post cubes_path, params: { cube: { name: "No File" } }
+
+        expect(flash[:error]).to eq("No file attached")
+        expect(Cube.where(name: "No File")).to be_empty
+      end
+    end
+
     context 'when dck parser returns errors' do
       let(:invalid_records) { [
           Import::InvalidRecord.new(name: "bad card", error_message: "nope"),
@@ -168,7 +191,7 @@ RSpec.describe CubesController, type: :request do
       let(:scryfall_response) do
         {
           "not_found": [{
-            "name": "Bob",
+            "name": "Dark Confidant",
             "set": "RAV"
           }],
           "data": [bolt_card_hash]
@@ -183,7 +206,7 @@ RSpec.describe CubesController, type: :request do
 
       it 'redirects to new' do
         post cubes_path, params: valid_params
-        expect(flash[:error]).to eq "Bob was not found."
+        expect(flash[:error]).to eq "Dark Confidant was not found."
         expect(response).to redirect_to(new_cube_path)
       end
     end
