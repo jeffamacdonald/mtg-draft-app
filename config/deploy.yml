@@ -95,6 +95,9 @@ accessories:
   redis:
     image: redis:7-alpine
     host: 159.65.75.94
+    # Cap memory on the shared instance. Only keys with an expiry (such as cache entries)
+    # are evicted, so queued and scheduled Sidekiq jobs are kept.
+    cmd: redis-server --maxmemory 100mb --maxmemory-policy volatile-lru
     directories:
       - data:/data
     options:
