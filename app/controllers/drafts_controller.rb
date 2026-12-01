@@ -9,6 +9,8 @@ class DraftsController < ApplicationController
   def show
     @filter_query = ::Cubes::FilterQuery.new(filter_params[:query])
     @cube_cards = @filter_query.apply(@draft.cube.cube_cards.for_display.active.sorted)
+
+    render_cube_list if cube_list_frame_request?
   end
 
   def edit
@@ -91,6 +93,18 @@ class DraftsController < ApplicationController
     params.require(:draft).permit(
       :status
     )
+  end
+
+  # Searches and view switches only replace the cube list frame, so skip the rest of the page
+  def cube_list_frame_request?
+    request.headers["Turbo-Frame"] == "cube_list" && @draft.status != DraftStatus.pending
+  end
+
+  def render_cube_list
+    render partial: "drafts/cube_list", locals: {
+      draft: @draft, context: @context, filter_params: filter_params,
+      cube_cards: @cube_cards, ignored_terms: @filter_query.ignored
+    }
   end
 
   def find_draft
