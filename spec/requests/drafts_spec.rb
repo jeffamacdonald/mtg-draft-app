@@ -126,7 +126,8 @@ RSpec.describe DraftsController, type: :request do
           draft: {
             name: 'Test Draft',
             rounds: 3,
-            cube_id: cube.id
+            cube_id: cube.id,
+            transfers_allowed: "0" # the form always sends it
           }
         }
       end

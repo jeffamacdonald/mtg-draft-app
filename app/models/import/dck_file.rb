@@ -49,7 +49,6 @@ module Import
         row = {
           cube_id: cube.id,
           card_id: card.id,
-          count: scryfall_card.count,
           custom_image: scryfall_card.image_uri,
           custom_cmc: card.cmc,
           custom_color_identity: card.color_identity.color_identities,

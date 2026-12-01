@@ -10,7 +10,7 @@
 #  rounds             :integer          not null
 #  status             :string           not null
 #  timer_minutes      :integer
-#  transfers_allowed  :boolean
+#  transfers_allowed  :boolean          default(FALSE), not null
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  cube_id            :uuid

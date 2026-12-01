@@ -3,7 +3,6 @@
 # Table name: cube_cards
 #
 #  id                    :uuid             not null, primary key
-#  count                 :integer          not null
 #  custom_cmc            :integer          not null
 #  custom_color_identity :string           not null, is an Array
 #  custom_image          :string           not null
@@ -17,7 +16,6 @@
 # Indexes
 #
 #  index_cube_cards_on_card_id                (card_id)
-#  index_cube_cards_on_cube_id                (cube_id)
 #  index_cube_cards_on_cube_soft_delete_cmc   (cube_id,soft_delete,custom_cmc)
 #  index_cube_cards_on_custom_color_identity  (custom_color_identity)
 #  index_cube_cards_on_soft_delete            (soft_delete)

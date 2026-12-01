@@ -56,7 +56,6 @@ RSpec.describe CubeCardsController, type: :request do
     let(:valid_params) do
       {
         cube_card: {
-          count: 2,
           custom_set: 'P3K',
           custom_image: 'custom_image.jpg',
           custom_cmc: 3,
@@ -74,7 +73,6 @@ RSpec.describe CubeCardsController, type: :request do
       it 'updates the cube card' do
         patch cube_card_path(cube_card), params: valid_params
         cube_card.reload
-        expect(cube_card.count).to eq(2)
         expect(cube_card.custom_set).to eq('P3K')
         expect(cube_card.custom_image).to eq('custom_image.jpg')
         expect(cube_card.custom_cmc).to eq(3)
@@ -92,33 +90,23 @@ RSpec.describe CubeCardsController, type: :request do
       end
     end
 
-    context 'with invalid parameters' do
-      let(:invalid_params) do
-        {
-          cube_card: {
-            count: nil,
-            custom_set: 'P3K',
-            custom_image: 'custom_image.jpg',
-            custom_cmc: 3,
-            custom_color_identity: ['W', 'U', 'B']
-          }
-        }
-      end
+    context 'when the card fails to save' do
+      before { allow_any_instance_of(CubeCard).to receive(:save).and_return(false) }
 
       it 'does not update the cube card' do
         expect {
-          patch cube_card_path(cube_card), params: invalid_params
-        }.not_to change { cube_card }
+          patch cube_card_path(cube_card), params: valid_params
+        }.not_to change { cube_card.reload.attributes }
       end
 
       it 'redirects to edit' do
-        patch cube_card_path(cube_card), params: invalid_params
+        patch cube_card_path(cube_card), params: valid_params
         expect(response).to redirect_to edit_cube_card_path(cube_card)
       end
 
       it 'sets a error flash message' do
-        patch cube_card_path(cube_card), params: invalid_params
-        expect(flash[:error]).to eq("Cube card changes failed: Count can't be blank")
+        patch cube_card_path(cube_card), params: valid_params
+        expect(flash[:error]).to start_with("Cube card changes failed")
       end
     end
   end

@@ -138,13 +138,11 @@ RSpec.describe Import::DckFile do
         expect(bob_card.default_set).to eq "RAV"
         expect(bob_card.type_line).to eq "Creature - Human Wizard"
         expect(bob_cube_card.cube).to eq cube
-        expect(bob_cube_card.count).to eq 1
         expect(bob_cube_card.custom_cmc).to eq bob_card.cmc
         expect(bob_cube_card.custom_color_identity).to eq bob_card.color_identity.color_identities
         expect(bob_cube_card.custom_image).to eq bob_card.default_image
         expect(bob_cube_card.custom_set).to eq bob_card.default_set
         expect(bolt_cube_card.cube).to eq cube
-        expect(bolt_cube_card.count).to eq 1
         expect(bolt_cube_card.custom_cmc).to eq bolt_card.cmc
         expect(bolt_cube_card.custom_color_identity).to eq bolt_card.color_identity.color_identities
         expect(bolt_cube_card.custom_image).to eq bolt_card.default_image
