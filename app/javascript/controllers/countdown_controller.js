@@ -11,7 +11,12 @@ export default class extends Controller {
     this.endTime = new Date(now + this.secondsUntilEnd * 1000);
 
     this.countdown(); // render immediately instead of waiting for the first interval tick
-    this.countdown = setInterval(this.countdown.bind(this), 250);
+    this.interval = setInterval(this.countdown.bind(this), 250);
+  }
+
+  // Live updates replace the timer, so stop the old one's interval
+  disconnect() {
+    clearInterval(this.interval);
   }
 
   countdown() {
@@ -19,7 +24,7 @@ export default class extends Controller {
     const secondsRemaining = (this.endTime - now) / 1000;
 
     if (secondsRemaining <= 0) {
-      clearInterval(this.countdown);
+      clearInterval(this.interval);
       this.countdownTarget.innerHTML = "00:00:00";
       this.countdownTarget.classList.add("text-red")
       return;

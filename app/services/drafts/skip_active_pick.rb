@@ -18,7 +18,7 @@ module Drafts
       return unless draft.with_lock { skip }
 
       email_next_participant
-      Broadcast::DraftUpdateJob.perform_later(draft)
+      Broadcast::PickUpdateJob.perform_later(participant_pick)
       draft.enqueue_skip_job
       draft.active_pick&.enqueue_auto_pick_job # nil when the final pick was skipped
     end

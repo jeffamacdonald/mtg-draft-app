@@ -13,13 +13,18 @@ class MagicCardContext
     new(cube: nil, draft:, draft_participant:, text_only:, image_size:)
   end
 
+  # For re-rendering one just-picked tile without loading the draft's picks
+  def self.for_picked_card(draft:, cube_card:, text_only:, image_size:)
+    new(cube: nil, draft:, draft_participant: nil, text_only:, image_size:, picked_cube_card_ids: Set[cube_card.id])
+  end
+
   def self.for_view_only
     new(cube: nil, draft: nil, draft_participant: nil, text_only: nil, image_size: nil)
   end
 
   attr_reader :active_participant, :picked_cube_card_ids
 
-  def initialize(cube:, draft:, draft_participant:, text_only:, image_size:)
+  def initialize(cube:, draft:, draft_participant:, text_only:, image_size:, picked_cube_card_ids: nil)
     @cube = cube
     @draft = draft
     @draft_participant = draft_participant
@@ -27,7 +32,8 @@ class MagicCardContext
     @image_size = image_size
     @card_route_template = draft.present? ? DRAFT_CARD_ROUTE_TEMPLATE.sub(DRAFT_ID_PLACEHOLDER, draft.id.to_s) : CARD_ROUTE_TEMPLATE
     # Precompute expensive operations
-    precompute_draft_data if draft.present?
+    @picked_cube_card_ids = picked_cube_card_ids
+    precompute_draft_data if draft.present? && picked_cube_card_ids.nil?
   end
 
   def picked?(cube_card)

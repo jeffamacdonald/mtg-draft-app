@@ -1,16 +1,14 @@
 class PickListComponent < ViewComponent::Base
   attr_reader :draft, :context, :font_size
 
+  def self.font_size(pick_list_size)
+    pick_list_size.presence || "lg-text"
+  end
+
   def initialize(draft:, context:)
     @draft = draft
     @context = context
-    @font_size = context.draft_participant&.user&.pick_list_size.presence || "lg-text"
-  end
-
-  def active_participant_class(participant)
-    if context.active_participant == participant
-      "is-active"
-    end
+    @font_size = self.class.font_size(context.draft_participant&.user&.pick_list_size)
   end
 
   def grouped_picks_by_round

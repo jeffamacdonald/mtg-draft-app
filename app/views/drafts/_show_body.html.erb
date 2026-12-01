@@ -1,5 +1,5 @@
 <div id="draft_<%= draft.id %>_show_body">
-  <%= render(TimerComponent.new(draft: draft)) %>
+  <%= render "drafts/timer", draft: draft %>
   <div class="d-flex flex-md-row flex-column justify-content-center w-100">
     <%= render(PickListComponent.new(draft: draft, context: context)) %>
   </div>
