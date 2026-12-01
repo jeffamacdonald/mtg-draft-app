@@ -149,6 +149,21 @@ RSpec.describe "GET /drafts/:id (active draft cube list)", type: :request do
       expect(response.body).not_to include("draft_#{draft.id}_pick_list", "draft_#{draft.id}_timer", "<head")
     end
 
+    it "marks picked cards without loading the pick records" do
+      participant = create(:draft_participant, draft: draft, user: user)
+      create(:participant_pick, draft_participant: participant, cube_card: card)
+      loaded = []
+      subscriber = ->(*, payload) { loaded << payload[:class_name] }
+
+      ActiveSupport::Notifications.subscribed(subscriber, "instantiation.active_record") do
+        get draft_path(draft), headers: { "Turbo-Frame" => "cube_list" }
+      end
+
+      expect(response.body).to match(/id="magic_card_#{card.id}"[^>]*>\s*<div class="d-flex">\s*<img[^>]*cube_card__img__picked/)
+      expect(loaded).to include("Draft")
+      expect(loaded).not_to include("ParticipantPick")
+    end
+
     it "renders the whole page for a normal visit" do
       get draft_path(draft)
 

@@ -80,6 +80,13 @@ RSpec.describe MagicCardContext do
       expect(key_for(Draft.find(draft.id))).to include(a_string_matching(/\A\h{40}\z/))
     end
 
+    it "is shared between the full page and the cube list on its own" do
+      create :participant_pick, draft_participant:, cube_card: first_card
+      cube_list = described_class.for_cube_list(draft: Draft.find(draft.id), draft_participant:, text_only: false, image_size: "lg")
+
+      expect(cube_list.cube_list_cache_key({})).to eq(key_for(Draft.find(draft.id)))
+    end
+
     it "changes when a card is picked or the filters change" do
       before_pick = key_for(Draft.find(draft.id))
       create :participant_pick, draft_participant:, cube_card: first_card

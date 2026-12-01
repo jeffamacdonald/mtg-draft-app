@@ -13,6 +13,13 @@ class MagicCardContext
     new(cube: nil, draft:, draft_participant:, text_only:, image_size:)
   end
 
+  # For rendering only the cube list: fetches the picked card ids instead of using loaded
+  # picks, and leaves active_participant unset
+  def self.for_cube_list(draft:, draft_participant:, text_only:, image_size:)
+    picked_cube_card_ids = draft.participant_picks.where.not(cube_card_id: nil).pluck(:cube_card_id).to_set
+    new(cube: nil, draft:, draft_participant:, text_only:, image_size:, picked_cube_card_ids:)
+  end
+
   # For re-rendering one just-picked tile without loading the draft's picks
   def self.for_picked_card(draft:, cube_card:, text_only:, image_size:)
     new(cube: nil, draft:, draft_participant: nil, text_only:, image_size:, picked_cube_card_ids: Set[cube_card.id])
