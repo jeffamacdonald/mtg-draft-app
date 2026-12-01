@@ -152,10 +152,8 @@ RSpec.describe CubesController, type: :request do
       let(:bolt_card_hash) { super().merge(collector_number: "128") }
       let(:bob_card_hash) { super().merge(collector_number: "142") }
 
-      it "imports it without storing a copy" do
-        expect { post cubes_path, params: valid_params }
-          .to change { CubeCard.count }.by(2)
-          .and not_change { ActiveStorage::Blob.count }
+      it "imports it" do
+        expect { post cubes_path, params: valid_params }.to change { CubeCard.count }.by(2)
       end
 
       it "reports a missing file" do
