@@ -1,38 +1,35 @@
 <div>
-  <% if @active_drafts.present? %>
-    <h2 class="card-title">Your Drafts</h2>
-    <section>
-      <ul class="list-unstyled text-center">
-        <% @active_drafts.each do |active_draft| %>
-          <li>
-            <%= render(ButtonComponent.new(url: draft_path(active_draft), variation: :link)) { active_draft.name } %>
-          </li>
+  <ul class="nav nav-tabs nav-fill drafts-tabs" role="tablist">
+    <% tabs.each.with_index do |tab, index| %>
+      <li class="nav-item" role="presentation">
+        <%= tag.button tab[:label],
+              type: "button",
+              id: "drafts-#{tab[:key]}-tab",
+              class: [ "nav-link", { active: index.zero? } ],
+              role: "tab",
+              data: { bs_toggle: "tab", bs_target: "#drafts-#{tab[:key]}" },
+              aria: { controls: "drafts-#{tab[:key]}", selected: index.zero?.to_s } %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="tab-content">
+    <% tabs.each.with_index do |tab, index| %>
+      <%= tag.div id: "drafts-#{tab[:key]}",
+            class: [ "tab-pane", { active: index.zero? } ],
+            role: "tabpanel",
+            aria: { labelledby: "drafts-#{tab[:key]}-tab" } do %>
+        <% if tab[:drafts].present? %>
+          <ul class="list-unstyled text-center mt-2">
+            <% tab[:drafts].each do |draft| %>
+              <li>
+                <%= render(ButtonComponent.new(url: draft_path(draft), variation: :link)) { draft.name } %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="my-3">No drafts here.</p>
         <% end %>
-      </ul>
-    </section>
-  <% end %>
-  <% if @pending_drafts.present? %>
-    <section>
-      <h4 class="card-subtitle mt-2">Drafts You Can Join</h4>
-      <ul class="list-unstyled text-center">
-        <% @pending_drafts.each do |pending_draft| %>
-          <li>
-            <%= render(ButtonComponent.new(url: draft_path(pending_draft), variation: :link)) { pending_draft.name } %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
-  <% if @spectator_drafts.present? %>
-    <h4 class="card-title">Drafts You Can Spectate</h4>
-    <section>
-      <ul class="list-unstyled text-center">
-        <% @spectator_drafts.each do |spectator_draft| %>
-          <li>
-            <%= render(ButtonComponent.new(url: draft_path(spectator_draft), variation: :link)) { spectator_draft.name } %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
+      <% end %>
+    <% end %>
+  </div>
 </div>

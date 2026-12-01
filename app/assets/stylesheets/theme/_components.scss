@@ -118,3 +118,9 @@ $link-on-parchment: #7a1f1f;
 // A status shown after a submit button while Turbo, which disables the button, sends the form
 .submit-status { display: none; }
 .btn:disabled ~ .submit-status { display: block; }
+
+// Drafts page tabs: larger than the navbar's links, readable on parchment.
+.drafts-tabs .nav-link {
+  height: 100%; font-family: $font-pixel; font-size: .8rem; color: $ink;
+  &.active { background: $chrome-head; color: $gold; }
+}
