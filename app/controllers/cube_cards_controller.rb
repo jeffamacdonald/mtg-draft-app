@@ -40,7 +40,6 @@ class CubeCardsController < ApplicationController
 
   def update_params
     params.require(:cube_card).permit(
-      :count,
       :custom_set,
       :custom_image,
       :custom_cmc,

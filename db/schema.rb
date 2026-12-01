@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -71,7 +71,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
   create_table "cube_cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "cube_id"
     t.uuid "card_id"
-    t.integer "count", null: false
     t.string "custom_set", null: false
     t.string "custom_image", null: false
     t.string "custom_color_identity", null: false, array: true
@@ -81,7 +80,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.datetime "updated_at", null: false
     t.index ["card_id"], name: "index_cube_cards_on_card_id"
     t.index ["cube_id", "soft_delete", "custom_cmc"], name: "index_cube_cards_on_cube_soft_delete_cmc"
-    t.index ["cube_id"], name: "index_cube_cards_on_cube_id"
     t.index ["custom_color_identity"], name: "index_cube_cards_on_custom_color_identity"
     t.index ["soft_delete"], name: "index_cube_cards_on_soft_delete"
   end
@@ -98,7 +96,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
   create_table "draft_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_id"
     t.uuid "user_id"
-    t.uuid "surrogate_user_id"
     t.string "display_name", null: false
     t.integer "draft_position"
     t.boolean "skipped", default: false
@@ -107,11 +104,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.boolean "queue_active", default: false, null: false
     t.integer "queue_minute_delay", default: 0, null: false
     t.string "display_color"
-    t.index ["draft_id", "draft_position", "skipped"], name: "index_draft_participants_on_draft_position_skipped"
     t.index ["draft_id", "draft_position"], name: "index_draft_participants_on_draft_id_and_draft_position", unique: true
     t.index ["draft_id", "user_id"], name: "index_draft_participants_on_draft_id_and_user_id", unique: true
-    t.index ["draft_id"], name: "index_draft_participants_on_draft_id"
-    t.index ["surrogate_user_id"], name: "index_draft_participants_on_surrogate_user_id"
     t.index ["user_id"], name: "index_draft_participants_on_user_id"
   end
 
@@ -125,7 +119,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "last_pick_at"
-    t.boolean "transfers_allowed"
+    t.boolean "transfers_allowed", default: false, null: false
     t.integer "participants_count", default: 0, null: false
     t.integer "last_pick_number", default: 0, null: false
     t.index ["cube_id"], name: "index_drafts_on_cube_id"
@@ -144,12 +138,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.string "comment", default: ""
     t.boolean "skipped", default: false
     t.uuid "draft_id", null: false
-    t.index ["cube_card_id", "round"], name: "index_participant_picks_on_card_and_round"
     t.index ["cube_card_id"], name: "index_participant_picks_on_cube_card_id"
     t.index ["draft_id", "cube_card_id"], name: "index_participant_picks_on_draft_id_and_cube_card_id", unique: true
     t.index ["draft_id", "pick_number"], name: "index_participant_picks_on_draft_id_and_pick_number", unique: true
     t.index ["draft_participant_id", "pick_number"], name: "index_participant_picks_on_participant_and_pick_number"
-    t.index ["draft_participant_id"], name: "index_participant_picks_on_draft_participant_id"
     t.index ["round"], name: "index_participant_picks_on_round"
   end
 
@@ -222,7 +214,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
   add_foreign_key "cubes", "users"
   add_foreign_key "draft_participants", "drafts"
   add_foreign_key "draft_participants", "users"
-  add_foreign_key "draft_participants", "users", column: "surrogate_user_id"
   add_foreign_key "drafts", "cubes"
   add_foreign_key "drafts", "users"
   add_foreign_key "participant_picks", "cube_cards"
