@@ -5,11 +5,12 @@ module Clients
       {
         name: name,
         cost: mana_cost,
-        cmc: cmc,
+        cmc: cmc&.to_i,
         card_text: oracle_text,
         layout: layout,
-        power: power,
-        toughness: toughness,
+        # Values such as "*" and "1+*" count as 0 and 1
+        power: power&.to_i,
+        toughness: toughness&.to_i,
         default_image: image_uri,
         scryfall_uri: scryfall_uri,
         color_identity: parse_color_identity,

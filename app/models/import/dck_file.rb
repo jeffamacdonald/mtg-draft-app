@@ -38,10 +38,7 @@ module Import
       new_cards = scryfall_cards.uniq(&:name).reject { |scryfall_card| existing_names.include?(scryfall_card.name) }
       return if new_cards.empty?
 
-      # Building a Card first casts Scryfall's values (a "*" power, say) as saving one would
-      ::Card.insert_all!(new_cards.map { |scryfall_card|
-        ::Card.new(scryfall_card.card_attributes).attributes.except("id", "created_at", "updated_at")
-      })
+      ::Card.insert_all!(new_cards.map(&:card_attributes))
     end
 
     # One row per copy, so that each copy can be drafted
