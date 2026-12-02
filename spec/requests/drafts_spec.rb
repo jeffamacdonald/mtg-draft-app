@@ -120,6 +120,18 @@ RSpec.describe DraftsController, type: :request do
     let(:user) { create(:user) }
     let(:cube) { create(:cube) }
 
+    context "with a deleted cube" do
+      let(:cube) { create(:cube, soft_delete: true) }
+
+      before { sign_in user }
+
+      it "does not create a draft" do
+        expect {
+          post drafts_path, params: { draft: { name: "Test Draft", rounds: 3, cube_id: cube.id, transfers_allowed: "0" } }
+        }.to raise_error(ActiveRecord::RecordNotFound).and not_change { Draft.count }
+      end
+    end
+
     context 'with valid parameters' do
       let(:valid_params) do
         {

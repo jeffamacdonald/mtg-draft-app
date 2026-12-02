@@ -2,11 +2,12 @@
 #
 # Table name: cubes
 #
-#  id         :uuid             not null, primary key
-#  name       :string           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :uuid
+#  id          :uuid             not null, primary key
+#  name        :string           not null
+#  soft_delete :boolean          default(FALSE), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  user_id     :uuid
 #
 # Indexes
 #
@@ -21,4 +22,6 @@ class Cube < ApplicationRecord
   belongs_to :owner, foreign_key: :user_id, class_name: "User"
   has_many :cube_cards
   has_many :cards, :through => :cube_cards
+
+  scope :active, -> { where(soft_delete: false) }
 end
