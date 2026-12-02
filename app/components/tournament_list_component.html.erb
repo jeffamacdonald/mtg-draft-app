@@ -1,0 +1,36 @@
+<div>
+  <ul class="nav nav-tabs nav-fill drafts-tabs" role="tablist">
+    <% tabs.each.with_index do |tab, index| %>
+      <li class="nav-item" role="presentation">
+        <%= tag.button tab[:label],
+              type: "button",
+              id: "tournaments-#{tab[:key]}-tab",
+              class: [ "nav-link", { active: index.zero? } ],
+              role: "tab",
+              data: { bs_toggle: "tab", bs_target: "#tournaments-#{tab[:key]}" },
+              aria: { controls: "tournaments-#{tab[:key]}", selected: index.zero?.to_s } %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="tab-content">
+    <% tabs.each.with_index do |tab, index| %>
+      <%= tag.div id: "tournaments-#{tab[:key]}",
+            class: [ "tab-pane", { active: index.zero? } ],
+            role: "tabpanel",
+            aria: { labelledby: "tournaments-#{tab[:key]}-tab" } do %>
+        <% if tab[:tournaments].present? %>
+          <ul class="list-unstyled text-center mt-2">
+            <% tab[:tournaments].each do |tournament| %>
+              <li>
+                <%= render(ButtonComponent.new(url: tournament_path(tournament), variation: :link)) { tournament.draft.name } %>
+                <span class="small">(<%= tournament.kind.humanize %>)</span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="my-3">No tournaments here.</p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

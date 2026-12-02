@@ -7,6 +7,9 @@
             <%= render(ButtonComponent.new(url: drafts_path, classes: "nav-link #{"active" if controller_name == "drafts"}", data: { turbo_method: :get })) { "Drafts" } %>
         </div>
         <div class="nav-item">
+            <%= render(ButtonComponent.new(url: tournaments_path, classes: "nav-link #{"active" if controller_name == "tournaments"}", data: { turbo_method: :get })) { "Tournaments" } %>
+        </div>
+        <div class="nav-item">
             <%= render(ButtonComponent.new(url: cubes_path, classes: "nav-link #{"active" if controller_name.start_with?("cube")}", data: { turbo_method: :get })) { "Cubes" } %>
         </div>
         <div class="nav-item ms-auto">

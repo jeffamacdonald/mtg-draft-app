@@ -4,17 +4,19 @@
 <% else %>
   <%= turbo_stream_from @draft, current_user %>
   <%= render(TitleCardComponent.new(title: @draft.name)) %>
+  <% if @context.draft_participant.present? && @draft.completed? %>
+    <div class="d-flex mb-2 justify-content-center">
+      <% if @draft.tournament %>
+        <%= render(ButtonComponent.new(url: tournament_path(@draft.tournament), variation: :primary)) { "Tournament" } %>
+      <% else %>
+        <%= render(ButtonComponent.new(url: new_tournament_path(draft_id: @draft.id), variation: :primary, data: { turbo_frame: "modal" })) { "Create Tournament" } %>
+      <% end %>
+    </div>
+  <% end %>
   <% if @context.draft_participant.present? %>
     <div class="d-flex mb-2 justify-content-center gap-2">
       <%= render(ButtonComponent.new(url: edit_draft_participant_path(@context.draft_participant), variation: :primary)) { "Drafter Settings" } %>
       <%= render(ButtonComponent.new(url: pick_queue_draft_participant_path(@context.draft_participant), variation: :primary)) { "Pick Queue" } %>
-      <% if @draft.completed? %>
-        <% if @draft.tournament %>
-          <%= render(ButtonComponent.new(url: tournament_path(@draft.tournament), variation: :primary)) { "Tournament" } %>
-        <% else %>
-          <%= render(ButtonComponent.new(url: new_tournament_path(draft_id: @draft.id), variation: :primary, data: { turbo_frame: "modal" })) { "Create Tournament" } %>
-        <% end %>
-      <% end %>
       <% if @draft.transfers_allowed %>
         <%= render(ButtonComponent.new(url: draft_transfer_portal_transactions_path(@draft), variation: :primary)) { "Transfer Portal" } %>
       <% end %>

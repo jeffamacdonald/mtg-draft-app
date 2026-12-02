@@ -10,6 +10,17 @@ RSpec.describe "Tournaments", type: :request do
     create_list(:draft_participant, 3, draft:)
   end
 
+  describe "GET /tournaments" do
+    it "lists the user's tournaments and the nav links to the page" do
+      tournament = Tournaments::Create.call(draft:, kind: "swiss", swiss_rounds: 2)
+
+      get tournaments_path
+
+      expect(response).to be_successful
+      expect(response.body).to include(tournament_path(tournament), "Tournaments")
+    end
+  end
+
   describe "GET /tournaments/new" do
     it "shows the create form to a participant of a completed draft" do
       get new_tournament_path(draft_id: draft.id)
