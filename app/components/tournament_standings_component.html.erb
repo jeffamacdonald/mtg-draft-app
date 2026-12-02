@@ -1,0 +1,35 @@
+<%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
+  <div class="card-header">Standings</div>
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th class="text-start">Player</th>
+        <th>Pts</th>
+        <th>OMW</th>
+        <th>GW</th>
+        <th>OGW</th>
+        <% if droppable %><th></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each.with_index(1) do |row, rank| %>
+        <tr class="<%= "text-decoration-line-through" if row.player.dropped? %>">
+          <td><%= rank %></td>
+          <td class="text-start"><%= row.player.draft_participant.display_name %></td>
+          <td><%= row.match_points %></td>
+          <td><%= percentage(row.omw) %></td>
+          <td><%= percentage(row.gw) %></td>
+          <td><%= percentage(row.ogw) %></td>
+          <% if droppable %>
+            <td>
+              <% unless row.player.dropped? %>
+                <%= render(ButtonComponent.new(url: drop_tournament_player_path(row.player), variation: :secondary, size: :sm, data: { turbo_method: :post, turbo_confirm: "Drop #{row.player.draft_participant.display_name}? Their current match is conceded." })) { "Drop" } %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
