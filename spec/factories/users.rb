@@ -31,5 +31,7 @@ FactoryBot.define do
     sequence(:username) { |n| "jeff#{n}" }
     phone { "5555555555" }
     secret_key { "test_secret" }
+    # Specs that cover the text view opt in explicitly; the column default is "text"
+    default_display { "image" }
   end
 end
