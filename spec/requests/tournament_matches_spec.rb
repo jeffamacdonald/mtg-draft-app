@@ -52,4 +52,17 @@ RSpec.describe "Tournament matches", type: :request do
     expect(response).to redirect_to(drafts_path)
     expect(match.reload).not_to be_reported
   end
+
+  it "explains when the next round can't be paired and keeps the round as it was" do
+    other = tournament.tournament_rounds.first.tournament_matches.last
+    Tournaments::ReportMatch.call(match: other, player1_wins: 2, player2_wins: 0)
+    allow(Tournaments::PairSwissRound).to receive(:call).and_raise(Tournaments::PairSwissRound::NoValidPairing)
+
+    patch tournament_match_path(match), params: { result: "2-0-0" }
+
+    expect(response).to redirect_to(tournament_path(tournament))
+    expect(flash[:error]).to include("wasn't saved", "rematch")
+    expect(match.reload).not_to be_reported
+    expect(tournament.tournament_rounds.count).to eq(1)
+  end
 end
