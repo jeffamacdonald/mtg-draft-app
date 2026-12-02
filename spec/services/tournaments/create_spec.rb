@@ -1,0 +1,61 @@
+require "rails_helper"
+
+RSpec.describe Tournaments::Create do
+  let(:draft) { create(:draft, status: DraftStatus.completed) }
+
+  before { create_list(:draft_participant, 4, draft:) }
+
+  def create_tournament(**options)
+    described_class.call(draft:, kind: "swiss", swiss_rounds: 2, **options)
+  end
+
+  it "creates the tournament, enrolls every participant, and pairs round 1" do
+    tournament = create_tournament
+
+    expect(tournament).to be_persisted
+    expect(tournament).to be_active
+    expect(tournament.tournament_players.count).to eq(4)
+    expect(tournament.tournament_rounds.count).to eq(1)
+    expect(tournament.tournament_rounds.first).to be_swiss
+  end
+
+  it "pairs a seeded elimination round 1 for single elimination" do
+    tournament = described_class.call(draft:, kind: "single_elimination")
+
+    expect(tournament.tournament_rounds.first).to be_elimination
+    expect(tournament.tournament_players.pluck(:seed)).to match_array([ 1, 2, 3, 4 ])
+  end
+
+  it "starts hybrid tournaments with a Swiss round" do
+    tournament = described_class.call(draft:, kind: "hybrid", swiss_rounds: 2, cut_size: 4)
+
+    expect(tournament).to be_persisted
+    expect(tournament.tournament_rounds.first).to be_swiss
+  end
+
+  it "rejects a draft that is not completed" do
+    draft.update!(status: DraftStatus.active)
+
+    expect(create_tournament).not_to be_persisted
+    expect(Tournament.count).to eq(0)
+  end
+
+  it "rejects more Swiss rounds than half the players" do
+    tournament = create_tournament(swiss_rounds: 3)
+
+    expect(tournament).not_to be_persisted
+    expect(tournament.errors[:swiss_rounds]).to be_present
+  end
+
+  it "rejects a cut larger than the field" do
+    tournament = described_class.call(draft:, kind: "hybrid", swiss_rounds: 2, cut_size: 8)
+
+    expect(tournament.errors[:cut_size]).to be_present
+  end
+
+  it "rejects a second tournament for the same draft" do
+    create_tournament
+
+    expect(create_tournament).not_to be_persisted
+  end
+end
