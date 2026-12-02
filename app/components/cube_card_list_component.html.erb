@@ -1,6 +1,9 @@
-<div class="d-flex flex-column">
-  <% cube_sections.each do |cube_section| %>
-    <%= render(CubeCardListSectionComponent.new(cube_section:, context:)) %>
-  <% end %>
-</div>
-
+<% if context.text_only? %>
+  <%= render(CubeCardTextColumnsComponent.new(cube_sections:, context:)) %>
+<% else %>
+  <div class="d-flex flex-column">
+    <% cube_sections.each do |cube_section| %>
+      <%= render(CubeCardListSectionComponent.new(cube_section:, context:)) %>
+    <% end %>
+  </div>
+<% end %>

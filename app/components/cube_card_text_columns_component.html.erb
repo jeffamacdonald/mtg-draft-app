@@ -1,0 +1,16 @@
+<div class="container-fluid">
+  <div class="row flex-lg-nowrap g-2 mb-3">
+    <% cube_sections.each do |cube_section| %>
+      <div class="col-12 col-lg">
+        <div class="card bg-light h-100">
+          <div class="card-header fw-bold text-center"><%= cube_section.title %></div>
+          <div class="card-body p-2 small text-start">
+            <% cube_section.cards.each do |cube_card| %>
+              <%= render(MagicCardComponent.new(cube_card: cube_card, context: context)) %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
