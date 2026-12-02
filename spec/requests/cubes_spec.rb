@@ -48,6 +48,51 @@ RSpec.describe CubesController, type: :request do
     end
   end
 
+  describe "owner-only update" do
+    let(:owner) { create(:user) }
+    let(:cube) { create(:cube, owner: owner) }
+    let(:file) { fixture_file_upload("test_cube.dck", "text/plain") }
+
+    context "as the owner" do
+      before { sign_in owner }
+
+      it "shows the update form" do
+        get edit_cube_path(cube)
+        expect(response).to be_successful
+      end
+
+      it "syncs the cube and reports the summary" do
+        importer = instance_double(Import::DckFile, sync: true, errors: [], summary: { added: 1, restored: 0, archived: 2 })
+        allow(Import::DckFile).to receive(:new).and_return(importer)
+
+        patch cube_path(cube), params: { cube: { import_file: file } }
+
+        expect(response).to redirect_to(cube_path(cube))
+        expect(flash[:success]).to eq("Cube updated: 1 added, 0 restored, 2 archived")
+      end
+
+      it "reports a missing file" do
+        patch cube_path(cube), params: { cube: { name: "x" } }
+
+        expect(response).to redirect_to(edit_cube_path(cube))
+        expect(flash[:error]).to eq("No file attached")
+      end
+    end
+
+    context "as another user" do
+      before { sign_in create(:user) }
+
+      it "is refused" do
+        expect(Import::DckFile).not_to receive(:new)
+
+        patch cube_path(cube), params: { cube: { import_file: file } }
+
+        expect(response).to redirect_to(cube_path(cube))
+        expect(flash[:error]).to eq("Only the cube owner can update it.")
+      end
+    end
+  end
+
   describe 'POST #create' do
     let(:user) { create(:user) }
     let(:file) { fixture_file_upload('test_cube.dck', 'text/plain') }

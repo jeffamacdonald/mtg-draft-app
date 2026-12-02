@@ -225,4 +225,57 @@ RSpec.describe Import::DckFile do
       end
     end
   end
+
+  describe "#sync" do
+    let(:cube) { create :cube }
+    let(:bolt_card) { create :card, name: "Lightning Bolt" }
+    let(:bob_card) { create :card, name: "Dark Confidant" }
+    let(:bolt_count) { 2 }
+    let(:bolt) { Import::Card.new(count: bolt_count, name: "Lightning Bolt", set: "LEB") }
+    let(:bolt_card_hash) do
+      {
+        "name": "Lightning Bolt", "layout": "something", "mana_cost": "{R}", "cmc": 1,
+        "type_line": "Instant", "oracle_text": "Deal 3 damage to any target.", "color_identity": ["R"],
+        "image_uris": { "small": "s", "normal": "new-image" }, "set": "LEB"
+      }
+    end
+    let!(:active_bolt) { create :cube_card, cube: cube, card: bolt_card, custom_image: "old-image" }
+    let!(:archived_bolt) { create :cube_card, cube: cube, card: bolt_card, soft_delete: true }
+    let!(:bob_cube_card) { create :cube_card, cube: cube, card: bob_card }
+    let(:importer) { described_class.new([ bolt ], cube) }
+
+    before do
+      stub_request(:post, "#{Clients::Scryfall::BASE_URL}/cards/collection")
+        .to_return(status: 200, body: { "not_found": [], "data": [ bolt_card_hash ] }.to_json)
+    end
+
+    it "restores listed copies, updates their printing and archives cards missing from the file" do
+      expect { expect(importer.sync).to eq true }.not_to change { CubeCard.count }
+
+      expect(active_bolt.reload).to have_attributes(soft_delete: false, custom_image: "new-image")
+      expect(archived_bolt.reload.soft_delete).to eq false
+      expect(bob_cube_card.reload.soft_delete).to eq true
+      expect(importer.summary).to eq(added: 0, restored: 1, archived: 1)
+    end
+
+    context "with more copies in the file than in the cube" do
+      let(:bolt_count) { 3 }
+
+      it "adds only the missing copies" do
+        expect { importer.sync }.to change { cube.cube_cards.active.count }.from(2).to(3)
+        expect(importer.summary).to eq(added: 1, restored: 1, archived: 1)
+      end
+    end
+
+    context "with fewer copies in the file than in the cube" do
+      let(:bolt_count) { 1 }
+
+      it "archives the extra copies" do
+        importer.sync
+
+        expect(cube.cube_cards.active.pluck(:id)).to eq([ active_bolt.id ])
+        expect(importer.summary).to eq(added: 0, restored: 0, archived: 1)
+      end
+    end
+  end
 end

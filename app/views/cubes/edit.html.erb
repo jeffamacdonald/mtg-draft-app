@@ -1,0 +1,21 @@
+<%= render(DisplayCardComponent.new(width: :md)) do %>
+  <div class="card-header">UPDATE <%= @cube.name %></div>
+  <%= form_with(model: @cube, local: true) do |f| %>
+    <div class="pt-3 row justify-content-center">
+      <div class="col-11 col-md-6 text-start d-grid gap-2">
+        <%= render(FileField.new(form: f, help: "Dck file", name: :import_file, file_format: "text/dck")) %>
+        <div class="small">Cards missing from the file are archived and hidden from the cube.</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <%= render(ButtonComponent.new(variation: :primary, classes: "mb-2 mt-2")) { "Update" } %>
+        <div class="submit-status mb-2" role="status">
+          <div class="spinner-border" aria-hidden="true"></div>
+          <div>Updating cards. This can take a little while.</div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
