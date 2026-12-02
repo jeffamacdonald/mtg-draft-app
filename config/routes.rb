@@ -1,7 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
-  resources :cubes, only: [:index, :show, :edit, :update, :new, :create]
+  resources :cubes, only: [:index, :show, :edit, :update, :destroy, :new, :create]
   resources :cube_cards, only: [:show, :edit, :update, :destroy]
   resource :display_card do
     member do

@@ -1,7 +1,8 @@
 <%= render(TitleCardComponent.new(title: @cube.name)) %>
 <% if @cube.owner == current_user %>
-  <div class="text-center">
+  <div class="d-flex justify-content-center gap-2">
     <%= render(ButtonComponent.new(url: edit_cube_path(@cube), variation: :primary, classes: "mb-2")) { "Update from Dck" } %>
+    <%= button_to "Delete cube", cube_path(@cube), method: :delete, class: "btn btn-danger mb-2", form: { data: { turbo_confirm: "Delete this cube? It will be hidden and can no longer be used in new drafts." } } %>
   </div>
 <% end %>
 <%= render(CubeFiltersComponent.new(url: cube_path(@cube), filter_params: filter_params)) %>

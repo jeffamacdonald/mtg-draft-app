@@ -1,9 +1,9 @@
 class CubesController < ApplicationController
   before_action :set_display_defaults, only: [:show]
-  before_action :require_cube_owner, only: [:edit, :update]
+  before_action :require_cube_owner, only: [:edit, :update, :destroy]
 
   def index
-    @user_cubes = current_user.cubes
+    @user_cubes = current_user.cubes.active
   end
 
   def show
@@ -66,6 +66,12 @@ class CubesController < ApplicationController
   rescue => ex
     flash[:error] = ex.message
     redirect_to edit_cube_path(@cube)
+  end
+
+  def destroy
+    @cube.update!(soft_delete: true)
+    flash[:success] = "Cube deleted"
+    redirect_to cubes_path, status: :see_other
   end
 
   private

@@ -45,7 +45,7 @@ class DraftsController < ApplicationController
         name: create_params[:name],
         rounds: create_params[:rounds],
         timer_minutes: create_params[:timer_minutes],
-        cube: Cube.find(create_params[:cube_id]),
+        cube: Cube.active.find(create_params[:cube_id]),
         owner: current_user,
         status: DraftStatus.pending,
         transfers_allowed: create_params[:transfers_allowed]

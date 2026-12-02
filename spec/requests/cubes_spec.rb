@@ -77,10 +77,24 @@ RSpec.describe CubesController, type: :request do
         expect(response).to redirect_to(edit_cube_path(cube))
         expect(flash[:error]).to eq("No file attached")
       end
+      it "soft deletes the cube and hides it from the list" do
+        delete cube_path(cube)
+
+        expect(response).to redirect_to(cubes_path)
+        expect(cube.reload.soft_delete).to eq true
+        get cubes_path
+        expect(response.body).not_to include(cube.name)
+      end
     end
 
     context "as another user" do
       before { sign_in create(:user) }
+
+      it "cannot delete the cube" do
+        delete cube_path(cube)
+
+        expect(cube.reload.soft_delete).to eq false
+      end
 
       it "is refused" do
         expect(Import::DckFile).not_to receive(:new)
