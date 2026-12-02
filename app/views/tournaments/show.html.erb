@@ -1,0 +1,19 @@
+<% current_round = @rounds.last %>
+<%= render(TitleCardComponent.new(title: "#{@tournament.draft.name} Tournament")) %>
+<p class="text-center">
+  <%= @tournament.kind.humanize %> &middot; <%= @tournament.completed? ? "Completed" : "In progress" %>
+  &middot; <%= link_to "Back to draft", draft_path(@tournament.draft) %>
+</p>
+
+<%= render(TournamentRoundComponent.new(round: current_round, editable: true)) %>
+
+<% if @standings %>
+  <%= render(TournamentStandingsComponent.new(rows: @standings, droppable: @tournament.active? && current_round.swiss?)) %>
+<% end %>
+
+<% if @rounds.size > 1 %>
+  <h2 class="h5 text-center">Previous rounds</h2>
+  <% @rounds[0...-1].reverse_each do |round| %>
+    <%= render(TournamentRoundComponent.new(round: round)) %>
+  <% end %>
+<% end %>

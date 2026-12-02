@@ -1,0 +1,30 @@
+<%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
+  <div class="card-header"><%= title %></div>
+  <table class="table mb-0">
+    <tbody>
+      <% matches.each do |match| %>
+        <tr>
+          <% if match.bye? %>
+            <td class="fw-bold"><%= name(match.player1) %></td>
+            <td colspan="2">Bye</td>
+          <% else %>
+            <td class="<%= "fw-bold" if match.winner == match.player1 %>"><%= name(match.player1) %></td>
+            <td>
+              <% if editable %>
+                <%= form_with(url: tournament_match_path(match), method: :patch, class: "d-flex gap-1 justify-content-center") do |f| %>
+                  <%= f.select :result, options_for_select(result_options(match), selected_result(match)), { include_blank: "Select result" }, class: "form-select form-select-sm" %>
+                  <%= f.submit match.reported? ? "Update" : "Save", class: "btn btn-primary btn-sm" %>
+                <% end %>
+              <% elsif match.reported? %>
+                <%= result_text(match) %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+            <td class="<%= "fw-bold" if match.winner == match.player2 %>"><%= name(match.player2) %></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

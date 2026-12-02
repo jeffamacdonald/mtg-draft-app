@@ -12,6 +12,14 @@ class ApplicationController < ActionController::Base
     redirect_to draft_path(draft_participant.draft), status: :see_other
   end
 
+  # For use in before_action: tournaments are only for the draft's own participants
+  def require_draft_participant(draft)
+    return if draft.draft_participants.exists?(user: current_user)
+
+    flash[:error] = "Only participants of this draft can do that."
+    redirect_to drafts_path, status: :see_other
+  end
+
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:username, :phone, :admin, :secret_key])
   end

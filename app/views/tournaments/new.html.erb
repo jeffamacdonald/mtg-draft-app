@@ -1,0 +1,41 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <%= form_with(model: @tournament, url: tournaments_path(draft_id: @draft.id), data: { controller: "form-redirect", action: "turbo:submit-end->form-redirect#next" }) do |f| %>
+          <div class="modal-header">
+            <h5 class="modal-title">Create Tournament</h5>
+            <%= render(ButtonComponent.new(classes: "btn-x ms-auto", variation: :secondary, data: { controller: "modal", action: "modal#close" })) { "X" } %>
+          </div>
+          <div class="modal-body text-start">
+            <% if @tournament.errors.any? %>
+              <div class="alert alert-danger">
+                <%= @tournament.errors.full_messages.to_sentence %>
+              </div>
+            <% end %>
+            <div class="mb-3">
+              <% [ [ "swiss", "Swiss" ], [ "single_elimination", "Single elimination" ], [ "hybrid", "Hybrid (Swiss, then single elimination)" ] ].each do |kind, label| %>
+                <div class="form-check">
+                  <%= f.radio_button :kind, kind, class: "form-check-input" %>
+                  <%= f.label "kind_#{kind}", label, class: "form-check-label" %>
+                </div>
+              <% end %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :swiss_rounds, "Swiss rounds (Swiss and hybrid)", class: "form-label" %>
+              <%= f.number_field :swiss_rounds, min: 1, class: "form-control" %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :cut_size, "Players in the single elimination (hybrid)", class: "form-label" %>
+              <%= f.number_field :cut_size, min: 2, class: "form-control" %>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <%= f.submit "Create", class: "btn btn-primary btn-block" %>
+            <%= render(ButtonComponent.new(url: "#", variation: :secondary, data: { controller: "modal", action: "modal#close" })) { "Cancel" } %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
