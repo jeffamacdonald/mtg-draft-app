@@ -33,8 +33,9 @@ module Tournaments
       tournament.errors.add(:draft, "must be completed") unless draft.completed?
       player_count = draft.draft_participants.count
       tournament.errors.add(:base, "needs at least 2 players") if player_count < 2
-      if tournament.swiss_rounds.to_i > player_count - 1
-        tournament.errors.add(:swiss_rounds, "can't exceed #{player_count - 1} for #{player_count} players")
+      # Up to half the players, every round can always be paired without a rematch
+      if tournament.swiss_rounds.to_i > player_count / 2
+        tournament.errors.add(:swiss_rounds, "can't exceed #{player_count / 2} for #{player_count} players")
       end
       tournament.errors.add(:cut_size, "can't exceed #{player_count} players") if tournament.cut_size.to_i > player_count
       tournament.errors.none?

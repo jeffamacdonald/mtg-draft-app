@@ -6,7 +6,7 @@ RSpec.describe Tournaments::Create do
   before { create_list(:draft_participant, 4, draft:) }
 
   def create_tournament(**options)
-    described_class.call(draft:, kind: "swiss", swiss_rounds: 3, **options)
+    described_class.call(draft:, kind: "swiss", swiss_rounds: 2, **options)
   end
 
   it "creates the tournament, enrolls every participant, and pairs round 1" do
@@ -40,8 +40,8 @@ RSpec.describe Tournaments::Create do
     expect(Tournament.count).to eq(0)
   end
 
-  it "rejects more Swiss rounds than opponents" do
-    tournament = create_tournament(swiss_rounds: 4)
+  it "rejects more Swiss rounds than half the players" do
+    tournament = create_tournament(swiss_rounds: 3)
 
     expect(tournament).not_to be_persisted
     expect(tournament.errors[:swiss_rounds]).to be_present
