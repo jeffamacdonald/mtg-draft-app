@@ -34,6 +34,13 @@ Rails.application.routes.draw do
     end
   end
   resources :surrogate_draft_participants, only: [:new, :create]
+  resources :tournaments, only: [ :new, :create, :show ]
+  resources :tournament_matches, only: [ :update ]
+  resources :tournament_players, only: [] do
+    member do
+      post :drop
+    end
+  end
   resources :transfer_portal_transactions do
     member do
       post :accept
