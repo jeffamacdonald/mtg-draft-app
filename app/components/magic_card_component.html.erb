@@ -1,4 +1,7 @@
-<a id="magic_card_<%= cube_card.id %>"<% if size_class %> class="<%= size_class %>"<% end %> data-turbo-frame="modal" href="<%= link_url %>">
+<a id="magic_card_<%= cube_card.id %>"<% if size_class %> class="<%= size_class %>"<% end %> data-turbo-frame="modal" href="<%= link_url %>"<% if context.text_only? %>
+   data-controller="card-preview"
+   data-card-preview-src-value="<%= cube_card.image_url %>"
+   data-action="mouseenter->card-preview#mouseenter mousemove->card-preview#mousemove mouseleave->card-preview#mouseleave touchstart->card-preview#touchstart touchend->card-preview#touchend touchmove->card-preview#touchmove touchcancel->card-preview#touchcancel contextmenu->card-preview#contextmenu"<% end %>>
   <div class="d-flex">
     <% if context.text_only? %>
       <div class="text-start <%= text_only_class %>">
@@ -8,4 +11,4 @@
       <img class="flex-fill <%= css_class %>" src="<%= cube_card.image_url %>" />
     <% end %>
   </div>
-</a>
+</a>

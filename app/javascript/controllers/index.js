@@ -45,3 +45,6 @@ application.register("refresh-on-return", RefreshOnReturnController)
 
 import PixelSelectController from "./pixel_select_controller"
 application.register("pixel-select", PixelSelectController)
+
+import CardPreviewController from "./card_preview_controller"
+application.register("card-preview", CardPreviewController)
