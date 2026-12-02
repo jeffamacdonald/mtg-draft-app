@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_01_140000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -165,6 +165,55 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_140000) do
     t.index ["surrogate_participant_id"], name: "index_surrogate_draft_participants_on_surrogate_participant_id"
   end
 
+  create_table "tournament_matches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "tournament_round_id", null: false
+    t.uuid "player1_id", null: false
+    t.uuid "player2_id"
+    t.integer "player1_wins", default: 0, null: false
+    t.integer "player2_wins", default: 0, null: false
+    t.integer "draws", default: 0, null: false
+    t.datetime "reported_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player1_id"], name: "index_tournament_matches_on_player1_id"
+    t.index ["player2_id"], name: "index_tournament_matches_on_player2_id"
+    t.index ["tournament_round_id"], name: "index_tournament_matches_on_tournament_round_id"
+  end
+
+  create_table "tournament_players", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "tournament_id", null: false
+    t.uuid "draft_participant_id", null: false
+    t.boolean "dropped", default: false, null: false
+    t.integer "seed"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_participant_id"], name: "index_tournament_players_on_draft_participant_id"
+    t.index ["tournament_id", "draft_participant_id"], name: "idx_on_tournament_id_draft_participant_id_f545ae2e5b", unique: true
+    t.index ["tournament_id"], name: "index_tournament_players_on_tournament_id"
+  end
+
+  create_table "tournament_rounds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "tournament_id", null: false
+    t.integer "number", null: false
+    t.string "stage", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tournament_id", "number"], name: "index_tournament_rounds_on_tournament_id_and_number", unique: true
+    t.index ["tournament_id"], name: "index_tournament_rounds_on_tournament_id"
+  end
+
+  create_table "tournaments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "draft_id", null: false
+    t.string "kind", null: false
+    t.string "status", default: "active", null: false
+    t.integer "swiss_rounds"
+    t.integer "cut_size"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_id"], name: "index_tournaments_on_draft_id", unique: true
+    t.index ["status"], name: "index_tournaments_on_status"
+  end
+
   create_table "transfer_portal_transaction_offerings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "transfer_portal_transaction_id", null: false
     t.uuid "sender_id", null: false
@@ -225,6 +274,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_140000) do
   add_foreign_key "queued_picks", "draft_participants"
   add_foreign_key "surrogate_draft_participants", "draft_participants"
   add_foreign_key "surrogate_draft_participants", "draft_participants", column: "surrogate_participant_id"
+  add_foreign_key "tournament_matches", "tournament_players", column: "player1_id"
+  add_foreign_key "tournament_matches", "tournament_players", column: "player2_id"
+  add_foreign_key "tournament_matches", "tournament_rounds"
+  add_foreign_key "tournament_players", "draft_participants"
+  add_foreign_key "tournament_players", "tournaments"
+  add_foreign_key "tournament_rounds", "tournaments"
+  add_foreign_key "tournaments", "drafts"
   add_foreign_key "transfer_portal_transaction_offerings", "draft_participants", column: "receiver_id"
   add_foreign_key "transfer_portal_transaction_offerings", "draft_participants", column: "sender_id"
   add_foreign_key "transfer_portal_transaction_offerings", "participant_picks"
