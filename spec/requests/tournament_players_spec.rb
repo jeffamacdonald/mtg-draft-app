@@ -36,4 +36,17 @@ RSpec.describe "Tournament players", type: :request do
     expect(response).to redirect_to(drafts_path)
     expect(match.player1.reload).not_to be_dropped
   end
+
+  it "explains when the next round can't be paired and leaves the player in" do
+    other = tournament.tournament_rounds.first.tournament_matches.last
+    Tournaments::ReportMatch.call(match: other, player1_wins: 2, player2_wins: 0)
+    allow(Tournaments::PairSwissRound).to receive(:call).and_raise(Tournaments::PairSwissRound::NoValidPairing)
+
+    post drop_tournament_player_path(match.player1)
+
+    expect(response).to redirect_to(tournament_path(tournament))
+    expect(flash[:error]).to include("wasn't dropped", "rematch")
+    expect(match.player1.reload).not_to be_dropped
+    expect(match.reload).not_to be_reported
+  end
 end

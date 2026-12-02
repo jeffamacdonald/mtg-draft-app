@@ -12,6 +12,10 @@ class TournamentMatchesController < ApplicationController
   rescue Tournaments::ReportMatch::InvalidResult, Tournaments::ReportMatch::RoundLocked => error
     flash[:error] = error.message
     redirect_to tournament_path(@tournament), status: :see_other
+  rescue Tournaments::PairSwissRound::NoValidPairing
+    flash[:error] = "This result wasn't saved: the next round can't be paired without a rematch. " \
+                    "This usually happens after players drop."
+    redirect_to tournament_path(@tournament), status: :see_other
   end
 
   private

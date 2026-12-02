@@ -9,6 +9,10 @@ class TournamentPlayersController < ApplicationController
   rescue Tournaments::DropPlayer::NotAllowed => error
     flash[:error] = error.message
     redirect_to tournament_path(@tournament), status: :see_other
+  rescue Tournaments::PairSwissRound::NoValidPairing
+    flash[:error] = "#{@player.draft_participant.display_name} wasn't dropped: the next round can't be paired " \
+                    "without a rematch once their match is conceded."
+    redirect_to tournament_path(@tournament), status: :see_other
   end
 
   private
