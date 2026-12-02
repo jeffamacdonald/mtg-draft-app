@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -199,7 +199,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false
-    t.string "default_display", default: "image", null: false
+    t.string "default_display", default: "text", null: false
     t.string "default_image_size", default: "lg", null: false
     t.string "pick_list_size", default: "", null: false
     t.index ["email"], name: "index_users_on_email", unique: true

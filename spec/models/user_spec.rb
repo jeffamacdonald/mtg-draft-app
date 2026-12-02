@@ -4,7 +4,7 @@
 #
 #  id                     :uuid             not null, primary key
 #  admin                  :boolean          default(FALSE)
-#  default_display        :string           default("image"), not null
+#  default_display        :string           default("text"), not null
 #  default_image_size     :string           default("lg"), not null
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
