@@ -6,6 +6,7 @@
 #  draws               :integer          default(0), not null
 #  player1_wins        :integer          default(0), not null
 #  player2_wins        :integer          default(0), not null
+#  position            :integer
 #  reported_at         :datetime
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
@@ -32,6 +33,13 @@ class TournamentMatch < ApplicationRecord
 
   def bye?
     player2_id.nil?
+  end
+
+  # The player with more game wins, or nil for a draw or an unreported match
+  def winner
+    return unless reported?
+    return player1 if player1_wins > player2_wins
+    player2 if player2_wins > player1_wins
   end
 
   def reported?
