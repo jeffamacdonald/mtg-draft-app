@@ -1,5 +1,6 @@
 class CubesController < ApplicationController
   before_action :set_display_defaults, only: [:show]
+  before_action :require_cube_owner, only: [:edit, :update]
 
   def index
     @user_cubes = current_user.cubes
@@ -45,7 +46,37 @@ class CubesController < ApplicationController
     redirect_to new_cube_path
   end
 
+  def edit
+  end
+
+  def update
+    import_cards, invalid_records = DckParser.new(params[:cube][:import_file]).call
+    if invalid_records.present?
+      error_messages = invalid_records.map { |record| "#{record.name}: #{record.error_message}"}.join(", ").truncate_bytes(3000)
+      raise "Failed to update cube: #{error_messages}"
+    end
+
+    importer = Import::DckFile.new(import_cards, @cube)
+    ActiveRecord::Base.transaction do
+      raise importer.errors.join(" ") unless importer.sync
+    end
+    summary = importer.summary
+    flash[:success] = "Cube updated: #{summary[:added]} added, #{summary[:restored]} restored, #{summary[:archived]} archived"
+    redirect_to cube_path(@cube)
+  rescue => ex
+    flash[:error] = ex.message
+    redirect_to edit_cube_path(@cube)
+  end
+
   private
+
+  def require_cube_owner
+    @cube = Cube.find(params[:id])
+    return if @cube.owner == current_user
+
+    flash[:error] = "Only the cube owner can update it."
+    redirect_to cube_path(@cube), status: :see_other
+  end
 
   helper_method def filter_params
     return {} unless params[:filters].present?

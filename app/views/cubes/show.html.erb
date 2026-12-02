@@ -1,4 +1,9 @@
 <%= render(TitleCardComponent.new(title: @cube.name)) %>
+<% if @cube.owner == current_user %>
+  <div class="text-center">
+    <%= render(ButtonComponent.new(url: edit_cube_path(@cube), variation: :primary, classes: "mb-2")) { "Update from Dck" } %>
+  </div>
+<% end %>
 <%= render(CubeFiltersComponent.new(url: cube_path(@cube), filter_params: filter_params)) %>
 <%= turbo_frame_tag "cube_list", target: "_top" do %>
   <%= render "shared/ignored_filter_terms", terms: @filter_query.ignored %>
