@@ -3,6 +3,9 @@ class TournamentsController < ApplicationController
   before_action :require_creatable, only: [ :new, :create ]
   before_action :set_tournament, only: :show
 
+  def index
+  end
+
   def new
     @tournament = Tournament.new(draft: @draft, kind: "swiss")
   end

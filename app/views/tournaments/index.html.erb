@@ -1,0 +1,4 @@
+<%= render(DisplayCardComponent.new(width: :lg)) do %>
+  <div class="card-header">TOURNAMENTS</div>
+  <%= render(TournamentListComponent.new(user: current_user)) %>
+<% end %>
