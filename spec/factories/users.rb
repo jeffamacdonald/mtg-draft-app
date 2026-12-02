@@ -10,6 +10,7 @@
 #  encrypted_password     :string           default(""), not null
 #  phone                  :string
 #  pick_list_size         :string           default(""), not null
+#  pick_list_style        :string           default("classic"), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string

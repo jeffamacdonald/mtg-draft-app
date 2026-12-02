@@ -77,11 +77,20 @@
   text-shadow: -1px -1px 0 #14100a, 1px -1px 0 #14100a, -1px 1px 0 #14100a, 1px 1px 0 #14100a, 0 0 3px rgba(20, 16, 10, .9);
 }
 
-// Pick cells: old-frame texture tiles (public/textures, mirrored crops of card frames) over the flat color.
+// Pick cells: texture tiles over the flat color, chosen by the table's .pick-style-* class.
+// classic = old-frame crops (public/textures); modern = public/textures/modern; boring = flat colors only.
 $pick-textures: ("white": "white", "blue": "blue", "black": "black", "red": "red", "green": "green", "gold": "gold", "peach": "land", "gray": "colorless");
 @each $color, $file in $pick-textures {
-  .table td.bg-#{$color} { background-image: url("/textures/#{$file}.webp"); }
+  .pick-style-classic td.bg-#{$color} { background-image: url("/textures/#{$file}.webp"); }
+  .pick-style-modern td.bg-#{$color} { background-image: url("/textures/modern/#{$file}.png"); }
 }
+// Boring's flat colors: red, green, blue and gold bolder than the theme's muted defaults.
+.pick-style-boring td.bg-red { background-color: #b5383b !important; }
+.pick-style-boring td.bg-green { background-color: #3d7a55 !important; }
+.pick-style-boring td.bg-blue { background-color: #3f6fb0 !important; }
+.pick-style-boring td.bg-gold { background-color: #b8a02a !important; }
+// Modern textures are single images: stretch one over each cell instead of tiling.
+.pick-style-modern td[class*="bg-"] { background-size: 100% 100%; background-repeat: no-repeat; }
 
 // Devise forms: fields fill the card and stack with a little space.
 .field { margin-bottom: .75rem; }

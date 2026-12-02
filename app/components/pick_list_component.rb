@@ -1,5 +1,7 @@
 class PickListComponent < ViewComponent::Base
-  attr_reader :draft, :context, :font_size
+  attr_reader :draft, :context, :font_size, :style
+
+  STYLES = [ [ "Classic", "classic" ], [ "Modern", "modern" ], [ "Boring", "boring" ] ].freeze
 
   def self.font_size(pick_list_size)
     pick_list_size.presence || "lg-text"
@@ -8,7 +10,9 @@ class PickListComponent < ViewComponent::Base
   def initialize(draft:, context:)
     @draft = draft
     @context = context
-    @font_size = self.class.font_size(context.draft_participant&.user&.pick_list_size)
+    user = context.draft_participant&.user
+    @font_size = self.class.font_size(user&.pick_list_size)
+    @style = user&.pick_list_style || "classic"
   end
 
   def grouped_picks_by_round

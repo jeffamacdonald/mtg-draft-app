@@ -8,6 +8,11 @@
             <%= f.select :text_size, [["Small", "small-text"], ["Medium", "med-text"], ["Large", "lg-text"]], { selected: font_size },
                   { class: "font-display", autocomplete: "off", data: { controller: "pixel-select", action: "change->auto-submit#submit" } } %>
           <% end %>
+          <div class="fw-bold ps-2">Style: </div>
+          <%= form_with url: pick_list_size_draft_path(draft), class: "px-1", data: { controller: "auto-submit" } do |f| %>
+            <%= f.select :style, STYLES, { selected: style },
+                  { class: "font-display", autocomplete: "off", data: { controller: "pixel-select", action: "change->auto-submit#submit" } } %>
+          <% end %>
         </div>
         <div class="col-md-4 d-md-inline d-none">
           PICKS
@@ -17,7 +22,7 @@
       </div>
     </div>
     <div class="table-responsive fs-6">
-      <table class="small-table table table-bordered font-display <%= font_size %>">
+      <table class="small-table table table-bordered font-display pick-style-<%= style %> <%= font_size %>">
         <thead>
           <%= render(PickListHeaderComponent.new(draft: draft, participants: ordered_participants, active_participant: context.active_participant, font_size: font_size)) %>
         </thead>
