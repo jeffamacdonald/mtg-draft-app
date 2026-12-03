@@ -14,7 +14,9 @@ Rails.application.routes.draw do
       post :pick_list_size
     end
     resources :transfer_portal_transactions, only: [:index, :create]
+    resources :draft_images, only: [:create]
   end
+  resources :draft_images, only: [:show, :update, :destroy]
   resources :draft_participants, only: [:new, :create, :edit, :update] do
     member do
       get :picks

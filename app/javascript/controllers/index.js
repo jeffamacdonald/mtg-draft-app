@@ -20,6 +20,12 @@ application.register("delayed-removal", DelayedRemovalController)
 import DismissEditController from "./dismiss_edit_controller"
 application.register("dismiss-edit", DismissEditController)
 
+import DraftImageController from "./draft_image_controller"
+application.register("draft-image", DraftImageController)
+
+import DraftImagesController from "./draft_images_controller"
+application.register("draft-images", DraftImagesController)
+
 import DragDropController from "./drag_drop_controller"
 application.register("drag-drop", DragDropController)
 

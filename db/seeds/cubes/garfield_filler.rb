@@ -59,7 +59,6 @@ counts.each do |identity, count|
       key,
       card: cards.public_send(key),
       cube: cubes.garfield_cube,
-      count: 1,
       custom_cmc: cmc,
       custom_color_identity: identity,
       custom_image: IMAGE,

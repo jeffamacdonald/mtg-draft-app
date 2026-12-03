@@ -22,6 +22,15 @@ class PickListComponent < ViewComponent::Base
       .group_by(&:round)
   end
 
+  # Images only live as long as the draft is being picked
+  def images
+    draft.active? ? draft.draft_images.order(:id) : []
+  end
+
+  def can_edit_images?
+    draft.active? && context.draft_participant.present?
+  end
+
   def ordered_participants
     @ordered_participants ||= draft.draft_participants.sort_by(&:draft_position)
   end

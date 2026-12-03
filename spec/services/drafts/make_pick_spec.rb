@@ -45,6 +45,8 @@ RSpec.describe Drafts::MakePick do
         expect(draft).not_to receive(:enqueue_skip_job)
         expect(SkipActiveParticipantJob).not_to receive(:set)
 
+        expect(PurgeDraftImagesJob).to receive(:perform_later).with(draft)
+
         subject
 
         expect(participant_pick.reload.cube_card).to eq cube_card

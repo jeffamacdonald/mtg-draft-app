@@ -9,6 +9,7 @@ require "action_controller/railtie"
 require "action_mailer/railtie"
 require "action_view/railtie"
 require "action_cable/engine"
+require "active_storage/engine"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -32,6 +33,12 @@ module MtgDraftApp
     config.generators.system_tests = nil
 
     config.active_job.queue_adapter = :sidekiq
+
+    # Uploads are accepted and served only by our own controllers, so Active Storage's
+    # routes (including its unauthenticated direct upload endpoint) are not drawn
+    config.active_storage.service = :local
+    config.active_storage.draw_routes = false
+    config.active_storage.analyzers = []
 
     config.time_zone = 'Pacific Time (US & Canada)' # Sets Rails time zone
     config.active_record.default_timezone = :local   # Ensures ActiveRecord uses this zone

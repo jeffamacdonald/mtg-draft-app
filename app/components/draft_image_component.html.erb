@@ -1,0 +1,14 @@
+<div id="draft_image_<%= draft_image.id %>" class="draft-image"
+  style="width: <%= draft_image.width %>px;"
+  data-controller="draft-image"
+  data-draft-images-target="image"
+  data-action="pointerdown->draft-image#start pointermove->draft-image#drag pointerup->draft-image#finish pointercancel->draft-image#cancel"
+  data-url="<%= helpers.draft_image_path(draft_image) %>"
+  data-draft-image-anchor-value="participant_pick_<%= draft_image.participant_pick_id %>"
+  data-draft-image-x-value="<%= draft_image.offset_x %>"
+  data-draft-image-y-value="<%= draft_image.offset_y %>">
+  <img src="<%= helpers.draft_image_path(draft_image) %>" alt="Image posted to the pick list" draggable="false">
+  <button type="button" class="draft-image__delete btn btn-sm btn-danger" aria-label="Delete image"
+    data-action="draft-images#removeClicked">×</button>
+  <span class="draft-image__resize" aria-hidden="true"></span>
+</div>
