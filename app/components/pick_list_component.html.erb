@@ -1,4 +1,10 @@
-<div id="draft_<%= draft.id %>_pick_list" class="min-w-0" data-turbo-frame>
+<div id="draft_<%= draft.id %>_pick_list" class="min-w-0" data-turbo-frame
+  <% if can_edit_images? %>
+    data-controller="draft-images"
+    data-draft-images-url-value="<%= helpers.draft_draft_images_path(draft) %>"
+    data-action="paste@document->draft-images#paste click@document->draft-images#select keydown@document->draft-images#remove"
+  <% end %>
+>
   <%= render(DisplayCardComponent.new(width: :xxl, classes: "mb-2 min-w-0")) do %>
     <div class="card-header">
       <div class="d-flex flex-row">
@@ -17,11 +23,16 @@
         <div class="col-md-4 d-md-inline d-none">
           PICKS
         </div>
-        <div class="col-md-4 d-md-inline d-none">
+        <div class="col-md-4 col-12 text-md-end">
+          <% if can_edit_images? %>
+            <button type="button" class="btn btn-sm btn-primary" data-action="draft-images#choose">Add image</button>
+            <input type="file" class="d-none" accept="<%= DraftImage::CONTENT_TYPES.join(",") %>"
+              data-draft-images-target="input" data-action="draft-images#upload">
+          <% end %>
         </div>
       </div>
     </div>
-    <div class="table-responsive fs-6">
+    <div class="table-responsive fs-6 position-relative <%= "draft-images-editable" if can_edit_images? %>">
       <table class="small-table table table-bordered font-display pick-style-<%= style %> <%= font_size %>">
         <thead>
           <%= render(PickListHeaderComponent.new(draft: draft, participants: ordered_participants, active_participant: context.active_participant, font_size: font_size)) %>
@@ -38,6 +49,11 @@
           <% end %>
         </tbody>
       </table>
+      <div id="draft_<%= draft.id %>_images">
+        <% images.each do |image| %>
+          <%= render(DraftImageComponent.new(image)) %>
+        <% end %>
+      </div>
     </div>
   <% end %>
 </div>

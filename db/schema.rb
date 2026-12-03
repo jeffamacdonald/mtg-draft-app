@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_130000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -92,6 +92,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130000) do
     t.boolean "soft_delete", default: false, null: false
     t.index ["name"], name: "index_cubes_on_name"
     t.index ["user_id"], name: "index_cubes_on_user_id"
+  end
+
+  create_table "draft_images", force: :cascade do |t|
+    t.uuid "draft_id", null: false
+    t.uuid "participant_pick_id", null: false
+    t.integer "offset_x", default: 0, null: false
+    t.integer "offset_y", default: 0, null: false
+    t.integer "width", default: 240, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_id"], name: "index_draft_images_on_draft_id"
+    t.index ["participant_pick_id"], name: "index_draft_images_on_participant_pick_id"
   end
 
   create_table "draft_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -264,6 +276,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_130000) do
   add_foreign_key "cube_cards", "cards"
   add_foreign_key "cube_cards", "cubes"
   add_foreign_key "cubes", "users"
+  add_foreign_key "draft_images", "drafts"
+  add_foreign_key "draft_images", "participant_picks"
   add_foreign_key "draft_participants", "drafts"
   add_foreign_key "draft_participants", "users"
   add_foreign_key "drafts", "cubes"

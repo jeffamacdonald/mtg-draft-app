@@ -54,6 +54,60 @@
   font-size: 0.8rem;
 }
 
+.draft-image {
+  position: absolute;
+  z-index: 3;
+  max-width: none;
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+.draft-images-editable .draft-image {
+  cursor: move;
+  user-select: none;
+}
+
+.draft-image--selected {
+  z-index: 4;
+  outline: 2px solid #0d6efd;
+}
+
+// Only a selected image takes over touch gestures, so swiping across others still scrolls
+.draft-images-editable .draft-image--selected {
+  touch-action: none;
+}
+
+.draft-image__resize {
+  display: none;
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  background: #0d6efd;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: nwse-resize;
+}
+
+.draft-image--selected .draft-image__resize {
+  display: block;
+}
+
+.draft-image__delete {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+.draft-image--selected .draft-image__delete {
+  display: block;
+}
+
 .pick-list-header {
   min-width: 70px;
 }

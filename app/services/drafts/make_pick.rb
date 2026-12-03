@@ -30,6 +30,7 @@ module Drafts
       end
       RemoveQueuedPicksJob.perform_later(pick)
       Broadcast::PickUpdateJob.perform_later(pick)
+      PurgeDraftImagesJob.perform_later(draft) if draft.completed?
       pick
     end
 

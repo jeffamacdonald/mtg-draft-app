@@ -29,6 +29,8 @@ The codebase is old and doesn't fully match these; apply them to new/changed cod
 - Services are called with a class method taking keyword arguments (e.g. `Drafts::MakePick.call(draft_participant:, cube_card:)`) that delegates to `new(...).call`. They live in `app/services/<model plural>/`.
 - Small stateless shared helpers that don't belong to one model (e.g. `BusinessDays.off?`) are plain modules/classes in `app/models/`.
 - Frontend: use ViewComponent components and Turbo (frames/streams) before reaching for custom JavaScript.
+- File uploads use Active Storage on local disk. Validate and serve files through our own controllers (Active Storage routes are not drawn); no server-side variants.
+- Interactions Turbo can't do (paste, drag) are small Stimulus controllers; no new JS libraries.
 - When a task needs a new pattern or convention not covered here, stop and ask the user's preference, then record the answer in this section.
 
 ## Approvals Required

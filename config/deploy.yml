@@ -26,6 +26,10 @@ servers:
     options:
       network: "private"
 
+# Uploaded draft images. Shared so the sidekiq purge job can delete the files.
+volumes:
+  - "mtg-draft-app-storage:/app/storage"
+
 # Credentials for your image host.
 registry:
   # Specify the registry server, if you're not using Docker Hub
