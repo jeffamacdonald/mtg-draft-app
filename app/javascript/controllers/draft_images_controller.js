@@ -5,22 +5,20 @@ const CELL = "td[id^='participant_pick_']";
 const SELECTED_IMAGE = "draft-image--selected";
 const MAX_BYTES = 3 * 1024 * 1024;
 
-// Adds images to the pick list, by pasting onto a cell or with the "Add image" button,
+// Adds images to the pick list, by pasting onto a cell,
 // and deletes the selected image with its button, Backspace or Delete.
 export default class extends Controller {
   static values = { url: String };
-  static targets = ["input", "image"];
+  static targets = ["image"];
 
   // A moved image is re-rendered; keep it selected
   imageTargetConnected(image) {
     if (image.id === this.selectedId) image.classList.add(SELECTED_IMAGE);
   }
 
-  // A clicked image is selected until the next click. Also remembers the last clicked cell. Clicks elsewhere in the pick list (such as the
-  // button) keep it; clicks outside clear it.
+  // A clicked image is selected until the next click. Also remembers the last clicked cell. Clicks elsewhere in the pick list keep it;
+  // clicks outside clear it.
   select(event) {
-    if (event.target === this.inputTarget) return;
-
     const image = event.target.closest(".draft-image");
     this.element.querySelector(`.${SELECTED_IMAGE}`)?.classList.remove(SELECTED_IMAGE);
     image?.classList.add(SELECTED_IMAGE);
@@ -64,18 +62,6 @@ export default class extends Controller {
 
     event.preventDefault();
     this.send(file, cellId);
-  }
-
-  choose() {
-    if (!this.cellId) return alert("Tap a cell in the pick list first, then add the image.");
-
-    this.inputTarget.click();
-  }
-
-  upload() {
-    const file = this.inputTarget.files[0];
-    if (file) this.send(file, this.cellId);
-    this.inputTarget.value = "";
   }
 
   async send(file, cellId) {

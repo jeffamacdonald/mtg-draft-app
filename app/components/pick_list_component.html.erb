@@ -23,12 +23,7 @@
         <div class="col-md-4 d-md-inline d-none">
           PICKS
         </div>
-        <div class="col-md-4 col-12 text-md-end">
-          <% if can_edit_images? %>
-            <button type="button" class="btn btn-sm btn-primary" data-action="draft-images#choose">Add image</button>
-            <input type="file" class="d-none" accept="<%= DraftImage::CONTENT_TYPES.join(",") %>"
-              data-draft-images-target="input" data-action="draft-images#upload">
-          <% end %>
+        <div class="col-md-4 d-md-inline d-none">
         </div>
       </div>
     </div>
