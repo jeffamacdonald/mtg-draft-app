@@ -1,5 +1,6 @@
 <%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
   <div class="card-header"><%= title %></div>
+  <div class="table-responsive">
   <table class="table mb-0">
     <tbody>
       <% matches.each do |match| %>
@@ -27,4 +28,5 @@
       <% end %>
     </tbody>
   </table>
+  </div>
 <% end %>

@@ -121,6 +121,12 @@ $link-on-parchment: #7a1f1f;
 .table td.pick-slam { position: relative; z-index: 1; animation: pick-slam .45s ease-out; }
 @media (prefers-reduced-motion: reduce) { .table td.pick-slam { animation: none; } }
 
+// Phones: display cards run edge to edge (no container, row or column gutters).
+@media (max-width: 767.98px) {
+  .display-card-container { padding-left: 0; padding-right: 0; }
+  .display-card-container > .row { margin-left: 0; margin-right: 0; > * { padding-left: 0; padding-right: 0; } }
+}
+
 // Lets a flex item shrink below its content width (so a .table-responsive inside scrolls instead of overflowing both sides).
 .min-w-0 { min-width: 0; }
 

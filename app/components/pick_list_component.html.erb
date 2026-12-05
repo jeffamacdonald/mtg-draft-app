@@ -8,17 +8,21 @@
   <%= render(DisplayCardComponent.new(width: :xxl, classes: "mb-2 min-w-0")) do %>
     <div class="card-header">
       <div class="d-flex flex-row">
-        <div class="col-md-4 col-12 d-flex flex-row">
-          <div class="fw-bold">Text Size: </div>
+        <div class="col-md-4 col-12 d-flex flex-column flex-md-row">
+          <div class="d-flex align-items-center mb-2 mb-md-0">
+          <div class="fw-bold">Size: </div>
           <%= form_with url: pick_list_size_draft_path(draft), class: "px-1", data: { controller: "auto-submit" } do |f| %>
             <%= f.select :text_size, [["Small", "small-text"], ["Medium", "med-text"], ["Large", "lg-text"]], { selected: font_size },
                   { class: "font-display", autocomplete: "off", data: { controller: "pixel-select", action: "change->auto-submit#submit" } } %>
           <% end %>
-          <div class="fw-bold ps-2">Style: </div>
+          </div>
+          <div class="d-flex align-items-center">
+          <div class="fw-bold ps-md-2">Style: </div>
           <%= form_with url: pick_list_size_draft_path(draft), class: "px-1", data: { controller: "auto-submit" } do |f| %>
             <%= f.select :style, STYLES, { selected: style },
                   { class: "font-display", autocomplete: "off", data: { controller: "pixel-select", action: "change->auto-submit#submit" } } %>
           <% end %>
+          </div>
         </div>
         <div class="col-md-4 d-md-inline d-none">
           PICKS
