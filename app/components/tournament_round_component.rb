@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# One round's pairings. When editable, each match has a form to report or correct its result.
+# One round's pairings. When editable, one form reports or corrects every match's result at once.
 class TournamentRoundComponent < ViewComponent::Base
   ELIMINATION_TITLES = { 1 => "Final", 2 => "Semifinals", 4 => "Quarterfinals" }.freeze
 

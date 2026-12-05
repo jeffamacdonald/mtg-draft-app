@@ -5,7 +5,7 @@
   &middot; <%= link_to "Back to draft", draft_path(@tournament.draft) %>
 </p>
 
-<%= render(TournamentRoundComponent.new(round: current_round, editable: true)) %>
+<%= render(TournamentRoundComponent.new(round: current_round, editable: @tournament.active?)) %>
 
 <% if @standings %>
   <%= render(TournamentStandingsComponent.new(rows: @standings, droppable: @tournament.active? && current_round.swiss?)) %>

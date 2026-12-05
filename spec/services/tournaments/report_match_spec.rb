@@ -87,14 +87,13 @@ RSpec.describe Tournaments::ReportMatch do
     expect(tournament.tournament_rounds.count).to eq(2)
   end
 
-  it "allows correcting a result after the tournament completes" do
+  it "locks results once the tournament completes" do
     report_round(1)
     report_round(2)
     match = matches(2).first
 
-    expect { report(match, 0, 2) }.not_to raise_error
-    expect(tournament.reload).to be_completed
-    expect(tournament.tournament_rounds.count).to eq(2)
+    expect { report(match, 0, 2) }.to raise_error(described_class::RoundLocked, /completed/)
+    expect(match.reload.player1_wins).to eq(2)
   end
 
   context "when hybrid" do
