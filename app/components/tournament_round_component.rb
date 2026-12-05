@@ -25,7 +25,7 @@ class TournamentRoundComponent < ViewComponent::Base
   end
 
   def name(player)
-    label = player.draft_participant.display_name
+    label = player.display_name
     player.seed && round.elimination? ? "(#{player.seed}) #{label}" : label
   end
 
@@ -35,8 +35,8 @@ class TournamentRoundComponent < ViewComponent::Base
 
   # Results from player 1's side, as "wins-wins-draws" values
   def result_options(match)
-    player1 = match.player1.draft_participant.display_name
-    player2 = match.player2.draft_participant.display_name
+    player1 = match.player1.display_name
+    player2 = match.player2.display_name
     options = [
       [ "#{player1} wins 2-0", "2-0-0" ], [ "#{player1} wins 2-1", "2-1-0" ], [ "#{player1} wins 1-0", "1-0-0" ]
     ]

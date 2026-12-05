@@ -20,6 +20,15 @@ class ApplicationController < ActionController::Base
     redirect_to drafts_path, status: :see_other
   end
 
+  # Drafters and the surrogates piloting their decks
+  def require_tournament_participant(tournament)
+    return if tournament.draft.draft_participants.exists?(user: current_user)
+    return if tournament.tournament_players.exists?(surrogate: current_user)
+
+    flash[:error] = "Only participants of this draft can do that."
+    redirect_to drafts_path, status: :see_other
+  end
+
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:username, :phone, :admin, :secret_key])
   end

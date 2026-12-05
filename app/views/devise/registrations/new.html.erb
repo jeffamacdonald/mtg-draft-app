@@ -8,12 +8,12 @@
 
       <div class="field">
         <%= f.label :username %><br />
-        <%= f.text_field :username, autofocus: true, autocomplete: "username" %>
+        <%= f.text_field :username, required: true, autofocus: true, autocomplete: "username" %>
       </div>
 
       <div class="field">
         <%= f.label :email %><br />
-        <%= f.email_field :email, autocomplete: "email" %>
+        <%= f.email_field :email, required: true, autocomplete: "email" %>
       </div>
 
       <div class="field">
@@ -21,17 +21,17 @@
         <% if @minimum_password_length %>
         <em>(<%= @minimum_password_length %> characters minimum)</em>
         <% end %><br />
-        <%= f.password_field :password, autocomplete: "new-password" %>
+        <%= f.password_field :password, required: true, autocomplete: "new-password" %>
       </div>
 
       <div class="field">
         <%= f.label :password_confirmation %><br />
-        <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
+        <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
       </div>
 
       <div class="field">
         <%= f.label :secret_key, "Secret Key" %><br />
-        <%= f.text_field :secret_key %>
+        <%= f.text_field :secret_key, required: true %>
       </div>
 
       <div class="actions mt-4">
