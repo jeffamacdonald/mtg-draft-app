@@ -29,7 +29,7 @@ class TournamentRoundsController < ApplicationController
   def parsed_results
     submitted = params.fetch(:results, {}).permit!.to_h
     @round.tournament_matches.reject(&:bye?).to_h do |match|
-      result = submitted[match.id.to_s].to_s
+      result = submitted[match.id].to_s
       raise Tournaments::ReportMatch::InvalidResult, "Choose a result for every match" unless result.match?(RESULT_FORMAT)
 
       [ match, result.split("-").map(&:to_i) ]
