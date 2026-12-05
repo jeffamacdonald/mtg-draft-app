@@ -36,7 +36,7 @@
               <template data-tournament-swaps-target="template">
                 <div class="d-flex gap-2 mb-2" data-tournament-swaps-target="row">
                   <%= select_tag "swaps[][draft_participant_id]", options_from_collection_for_select(@swap_drafters, :id, :display_name), include_blank: "Missing player", class: "form-select", data: { action: "tournament-swaps#sync" }, disabled: true %>
-                  <%= select_tag "swaps[][surrogate_id]", options_from_collection_for_select(@swap_surrogates, :id, ->(user) { user.username.presence || user.email }), include_blank: "No replacement (drop)", class: "form-select", data: { action: "tournament-swaps#sync" }, disabled: true %>
+                  <%= select_tag "swaps[][surrogate_id]", options_from_collection_for_select(@swap_surrogates, :id, :username), include_blank: "No replacement (drop)", class: "form-select", data: { action: "tournament-swaps#sync" }, disabled: true %>
                 </div>
               </template>
             </div>

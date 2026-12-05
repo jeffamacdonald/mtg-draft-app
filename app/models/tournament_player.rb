@@ -35,7 +35,7 @@ class TournamentPlayer < ApplicationRecord
   scope :active, -> { where(dropped: false) }
 
   def display_name
-    surrogate ? (surrogate.username.presence || surrogate.email) : draft_participant.display_name
+    surrogate ? surrogate.username : draft_participant.display_name
   end
 
   def user_ids
