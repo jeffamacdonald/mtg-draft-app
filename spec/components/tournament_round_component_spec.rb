@@ -21,10 +21,12 @@ RSpec.describe TournamentRoundComponent, type: :component do
     expect(rendered.css(".card-header").text).to eq("Swiss Round 1")
   end
 
-  it "offers a result form per match when editable, with draw options in Swiss" do
+  it "offers one result form with a select per match when editable, with draw options in Swiss" do
     rendered = render_inline(described_class.new(round:, editable: true))
 
-    expect(rendered.css("form").size).to eq(2)
+    expect(rendered.css("form").size).to eq(1)
+    expect(rendered.css("select").size).to eq(2)
+    expect(rendered.css("input[type=submit]").size).to eq(1)
     expect(option_labels(rendered).grep(/Draw/)).not_to be_empty
   end
 

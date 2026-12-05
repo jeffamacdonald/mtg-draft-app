@@ -3,7 +3,7 @@
 module Tournaments
   # Records (or corrects) a best-of-3 result. Once every match in the latest round is reported
   # it pairs the next round, or completes the tournament when there are no more rounds.
-  # A result can only be changed while its round is the latest one.
+  # A result can only be changed while its round is the latest one and the tournament is active.
   class ReportMatch
     class InvalidResult < StandardError; end
     class RoundLocked < StandardError; end
@@ -40,6 +40,7 @@ module Tournaments
 
     def validate!
       raise InvalidResult, "Byes can't be reported" if match.bye?
+      raise RoundLocked, "The tournament is completed; results are final" if tournament.completed?
       raise RoundLocked, "Round #{round.number} is no longer the latest round" unless tournament.tournament_rounds.last == round
       raise InvalidResult, "Invalid game scores" unless valid_scores?
       raise InvalidResult, "Elimination matches need a winner" if round.elimination? && player1_wins == player2_wins
