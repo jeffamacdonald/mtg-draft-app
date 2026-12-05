@@ -1,6 +1,6 @@
 class TournamentMatchesController < ApplicationController
   before_action :set_match
-  before_action -> { require_draft_participant(@tournament.draft) }
+  before_action -> { require_tournament_participant(@tournament) }
 
   RESULT_FORMAT = /\A\d-\d-\d\z/
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_140000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -200,7 +200,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_140000) do
     t.integer "seed"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "surrogate_id"
     t.index ["draft_participant_id"], name: "index_tournament_players_on_draft_participant_id"
+    t.index ["surrogate_id"], name: "index_tournament_players_on_surrogate_id"
     t.index ["tournament_id", "draft_participant_id"], name: "idx_on_tournament_id_draft_participant_id_f545ae2e5b", unique: true
     t.index ["tournament_id"], name: "index_tournament_players_on_tournament_id"
   end
@@ -294,6 +296,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_140000) do
   add_foreign_key "tournament_matches", "tournament_rounds"
   add_foreign_key "tournament_players", "draft_participants"
   add_foreign_key "tournament_players", "tournaments"
+  add_foreign_key "tournament_players", "users", column: "surrogate_id"
   add_foreign_key "tournament_rounds", "tournaments"
   add_foreign_key "tournaments", "drafts"
   add_foreign_key "transfer_portal_transaction_offerings", "draft_participants", column: "receiver_id"

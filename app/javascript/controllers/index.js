@@ -54,3 +54,6 @@ application.register("pixel-select", PixelSelectController)
 
 import CardPreviewController from "./card_preview_controller"
 application.register("card-preview", CardPreviewController)
+
+import TournamentSwapsController from "./tournament_swaps_controller"
+application.register("tournament-swaps", TournamentSwapsController)

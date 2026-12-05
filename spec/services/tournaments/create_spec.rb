@@ -19,6 +19,34 @@ RSpec.describe Tournaments::Create do
     expect(tournament.tournament_rounds.first).to be_swiss
   end
 
+  describe "surrogates" do
+    let(:missing) { draft.draft_participants.first }
+    let(:dropped_out) { draft.draft_participants.second }
+    let(:surrogate) { create(:user) }
+
+    it "assigns a surrogate to a swapped drafter and drops a drafter with no replacement" do
+      tournament = create_tournament(swiss_rounds: 1, swaps: { missing.id => surrogate.id, dropped_out.id => nil })
+
+      expect(tournament).to be_persisted
+      expect(tournament.tournament_players.find_by(draft_participant: missing).surrogate).to eq(surrogate)
+      expect(tournament.tournament_players.find_by(draft_participant: dropped_out)).to be_dropped
+      expect(tournament.tournament_rounds.first.tournament_matches.flat_map { |m| [ m.player1, m.player2 ] }.compact)
+        .not_to include(tournament.tournament_players.find_by(draft_participant: dropped_out))
+    end
+
+    it "rejects a surrogate who is already in the draft" do
+      tournament = create_tournament(swaps: { missing.id => dropped_out.user_id })
+
+      expect(tournament).not_to be_persisted
+    end
+
+    it "rejects the same surrogate twice" do
+      tournament = create_tournament(swaps: { missing.id => surrogate.id, dropped_out.id => surrogate.id })
+
+      expect(tournament).not_to be_persisted
+    end
+  end
+
   it "pairs a seeded elimination round 1 for single elimination" do
     tournament = described_class.call(draft:, kind: "single_elimination")
 

@@ -8,13 +8,15 @@ class TournamentsController < ApplicationController
 
   def new
     @tournament = Tournament.new(draft: @draft, kind: "swiss")
+    set_swap_options
   end
 
   def create
-    @tournament = Tournaments::Create.call(draft: @draft, **create_params)
+    @tournament = Tournaments::Create.call(draft: @draft, swaps: swap_params, **create_params)
     if @tournament.persisted?
       redirect_to tournament_path(@tournament)
     else
+      set_swap_options
       render :new, status: :unprocessable_entity
     end
   end
@@ -38,9 +40,15 @@ class TournamentsController < ApplicationController
     redirect_to(tournament_path(@draft.tournament), status: :see_other) if @draft.tournament
   end
 
+  # Drafters who can be swapped out, and every user not in the draft who can replace them
+  def set_swap_options
+    @swap_drafters = @draft.draft_participants.order(:display_name)
+    @swap_surrogates = User.where.not(id: @draft.draft_participants.select(:user_id)).order(:username)
+  end
+
   def set_tournament
     @tournament = Tournament.includes(:draft, tournament_players: :draft_participant).find(params[:id])
-    require_draft_participant(@tournament.draft)
+    require_tournament_participant(@tournament)
   end
 
   # Swiss rounds only apply to swiss and hybrid; the cut only to hybrid
@@ -52,6 +60,12 @@ class TournamentsController < ApplicationController
       swiss_rounds: (permitted[:swiss_rounds].presence&.to_i unless kind == "single_elimination"),
       cut_size: (permitted[:cut_size].presence&.to_i if kind == "hybrid")
     }
+  end
+
+  # Paired dropdowns post swaps[][draft_participant_id] and swaps[][surrogate_id]; rows without a drafter are ignored
+  def swap_params
+    rows = params.fetch(:swaps, []).map { |row| row.permit(:draft_participant_id, :surrogate_id) }
+    rows.select { |row| row[:draft_participant_id].present? }.to_h { |row| [ row[:draft_participant_id], row[:surrogate_id].presence ] }
   end
 
   def reject(draft, message)
