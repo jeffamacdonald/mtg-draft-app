@@ -1,5 +1,6 @@
 <%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
   <div class="card-header">Standings</div>
+  <div class="table-responsive">
   <table class="table mb-0">
     <thead>
       <tr>
@@ -32,4 +33,5 @@
       <% end %>
     </tbody>
   </table>
+  </div>
 <% end %>
