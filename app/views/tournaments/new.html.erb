@@ -30,7 +30,7 @@
               <%= f.number_field :cut_size, min: 2, class: "form-control" %>
             </div>
             <div class="mb-3">
-              <label class="form-label">Swap a missing player for a surrogate</label>
+              <label class="form-label">Drop a player or swap for a surrogate</label>
               <div data-tournament-swaps-target="rows"></div>
               <%= render(ButtonComponent.new(url: "#", variation: :secondary, size: :sm, data: { action: "tournament-swaps#add" })) { "+" } %>
               <template data-tournament-swaps-target="template">
