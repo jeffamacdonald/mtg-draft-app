@@ -25,16 +25,14 @@ class TournamentRoundsController < ApplicationController
   end
 
   # The form posts results[match id] = "player1 wins-player2 wins-drawn games", e.g. "2-1-0".
-  # Matches left on "Select result" are skipped.
+  # Every match (byes excepted) needs a result.
   def parsed_results
-    chosen = params.fetch(:results, {}).permit!.to_h.reject { |_, result| result.blank? }
-    raise Tournaments::ReportMatch::InvalidResult, "Choose a result" if chosen.empty?
+    submitted = params.fetch(:results, {}).permit!.to_h
+    @round.tournament_matches.reject(&:bye?).to_h do |match|
+      result = submitted[match.id.to_s].to_s
+      raise Tournaments::ReportMatch::InvalidResult, "Choose a result for every match" unless result.match?(RESULT_FORMAT)
 
-    matches = @round.tournament_matches.where(id: chosen.keys).index_by { |match| match.id.to_s }
-    chosen.to_h do |match_id, result|
-      raise Tournaments::ReportMatch::InvalidResult, "Choose a result" unless matches.key?(match_id) && result.match?(RESULT_FORMAT)
-
-      [ matches[match_id], result.split("-").map(&:to_i) ]
+      [ match, result.split("-").map(&:to_i) ]
     end
   end
 end

@@ -27,13 +27,6 @@ RSpec.describe "Tournament rounds", type: :request do
     expect(tournament.tournament_rounds.count).to eq(2)
   end
 
-  it "saves a partial submission and skips matches left on Select result" do
-    patch tournament_round_path(round), params: { results: { first_match.id => "2-0-0", last_match.id => "" } }
-
-    expect(first_match.reload).to be_reported
-    expect(last_match.reload).not_to be_reported
-  end
-
   it "corrects an already reported result" do
     Tournaments::ReportMatch.call(match: first_match, player1_wins: 2, player2_wins: 0)
 
@@ -42,11 +35,12 @@ RSpec.describe "Tournament rounds", type: :request do
     expect(first_match.reload.player2_wins).to eq(2)
   end
 
-  it "asks for a result when none is chosen" do
-    patch tournament_round_path(round), params: { results: { first_match.id => "" } }
+  it "asks for a result for every match and saves nothing when one is blank" do
+    patch tournament_round_path(round), params: { results: { first_match.id => "2-0-0", last_match.id => "" } }
 
-    expect(flash[:error]).to eq("Choose a result")
+    expect(flash[:error]).to eq("Choose a result for every match")
     expect(first_match.reload).not_to be_reported
+    expect(last_match.reload).not_to be_reported
   end
 
   it "saves nothing when one result is invalid" do
@@ -61,7 +55,7 @@ RSpec.describe "Tournament rounds", type: :request do
       Tournaments::ReportMatch.call(match: m, player1_wins: 2, player2_wins: 0)
     end
 
-    submit(first_match => "0-2-0")
+    submit(first_match => "0-2-0", last_match => "0-2-0")
 
     expect(flash[:error]).to include("no longer the latest round")
     expect(first_match.reload.player1_wins).to eq(2)
@@ -70,7 +64,7 @@ RSpec.describe "Tournament rounds", type: :request do
   it "does not let a non-participant report" do
     sign_in create(:user)
 
-    submit(first_match => "2-0-0")
+    submit(first_match => "2-0-0", last_match => "2-0-0")
 
     expect(response).to redirect_to(drafts_path)
     expect(first_match.reload).not_to be_reported
