@@ -3,6 +3,7 @@
 # Table name: drafts
 #
 #  id                 :uuid             not null, primary key
+#  description        :text
 #  last_pick_at       :datetime
 #  last_pick_number   :integer          default(0), not null
 #  name               :string           not null

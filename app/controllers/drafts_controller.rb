@@ -43,6 +43,7 @@ class DraftsController < ApplicationController
     ActiveRecord::Base.transaction do
       @draft = Draft.create(
         name: create_params[:name],
+        description: create_params[:description],
         rounds: create_params[:rounds],
         timer_minutes: create_params[:timer_minutes],
         cube: Cube.active.find(create_params[:cube_id]),
@@ -85,6 +86,7 @@ class DraftsController < ApplicationController
   def create_params
     params.require(:draft).permit(
       :name,
+      :description,
       :rounds,
       :cube_id,
       :league_id,

@@ -1,4 +1,7 @@
 <%= render(TitleCardComponent.new(title: @draft.name)) %>
+<% if @draft.description.present? %>
+  <%= render(DisplayCardComponent.new(width: :fit, classes: "mb-2")) { tag.div(@draft.description, class: "px-3 py-2", style: "white-space: pre-line") } %>
+<% end %>
 <% if @draft.owner == current_user %>
   <div class="container text-center mb-2">
     <%= form_with(url: start_draft_path(@draft)) do |f| %>
