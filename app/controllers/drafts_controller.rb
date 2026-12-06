@@ -1,7 +1,7 @@
 class DraftsController < ApplicationController
   before_action :set_display_defaults, only: [:show]
-  before_action :find_draft, only: [:show, :edit, :update, :start, :pick_list_size]
-  before_action :require_draft_owner, only: [ :edit, :update, :start ]
+  before_action :find_draft, only: [:show, :edit, :update, :start, :pick_list_size, :add_participant]
+  before_action :require_draft_owner, only: [ :edit, :update, :start, :add_participant ]
   before_action :set_context, only: [:show]
   def index
   end
@@ -34,6 +34,18 @@ class DraftsController < ApplicationController
       flash[:error] = "Can only start a pending draft."
       redirect_to draft_path(@draft)
     end
+  end
+
+  def add_participant
+    user = User.find_by(id: params[:user_id])
+    if @draft.status != DraftStatus.pending
+      flash[:error] = "Can only add users to a pending draft."
+    elsif user.nil? || @draft.draft_participants.exists?(user:)
+      flash[:error] = "Choose a user who isn't already in the draft."
+    else
+      Drafts::AddParticipant.call(draft: @draft, user:)
+    end
+    redirect_to draft_path(@draft), status: :see_other
   end
 
   def new
