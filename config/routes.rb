@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   resources :drafts, only: [:index, :show, :edit, :update, :new, :create] do
     member do
       post :start
+      post :add_participant
       post :pick_list_size
     end
     resources :transfer_portal_transactions, only: [:index, :create]

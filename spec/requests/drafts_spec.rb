@@ -70,6 +70,42 @@ RSpec.describe DraftsController, type: :request do
     end
   end
 
+  describe 'POST #add_participant' do
+    let(:owner) { create(:user) }
+    let(:other) { create(:user) }
+    let(:draft) { create(:draft, status: DraftStatus.pending, owner:) }
+
+    context 'as the owner' do
+      before { sign_in owner }
+
+      it 'adds the user to a pending draft' do
+        expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
+          .to change { draft.draft_participants.where(user: other).count }.by(1)
+      end
+
+      it 'does not add the same user twice' do
+        post add_participant_draft_path(draft), params: { user_id: other.id }
+        expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
+          .not_to change(DraftParticipant, :count)
+      end
+
+      it 'does not add users once the draft has started' do
+        draft.update!(status: DraftStatus.active)
+        expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
+          .not_to change(DraftParticipant, :count)
+      end
+    end
+
+    context 'as someone else' do
+      before { sign_in other }
+
+      it 'does not add anyone' do
+        expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
+          .not_to change(DraftParticipant, :count)
+      end
+    end
+  end
+
   describe 'GET #edit' do
     let(:user) { create(:user) }
 
