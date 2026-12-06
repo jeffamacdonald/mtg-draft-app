@@ -4,6 +4,9 @@
 <% else %>
   <%= turbo_stream_from @draft, current_user %>
   <%= render(TitleCardComponent.new(title: @draft.name)) %>
+  <% if @draft.description.present? %>
+    <%= render(DisplayCardComponent.new(width: :fit, classes: "mb-2")) { tag.div(@draft.description, class: "px-3 py-2", style: "white-space: pre-line") } %>
+  <% end %>
   <% if @context.draft_participant.present? && @draft.completed? %>
     <div class="d-flex mb-2 justify-content-center">
       <% if @draft.tournament %>

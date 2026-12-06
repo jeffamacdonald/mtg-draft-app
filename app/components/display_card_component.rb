@@ -9,7 +9,8 @@ class DisplayCardComponent < ViewComponent::Base
     md: "col-md-6",
     lg: "col-md-8",
     xl: "col flex-fill",
-    xxl: "col flex-fill"
+    xxl: "col flex-fill",
+    fit: "col-auto mw-100"
   }.freeze
 
   CONTAINER_CLASSES = {
@@ -18,7 +19,8 @@ class DisplayCardComponent < ViewComponent::Base
     md: "container",
     lg: "container",
     xl: "container",
-    xxl: "container-fluid"
+    xxl: "container-fluid",
+    fit: "container-fluid"
   }.freeze
 
   def initialize(width: :sm, classes: "")
