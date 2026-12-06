@@ -27,6 +27,7 @@ Correctness, maintainability (human-readable code, consistent patterns), minimal
 The codebase is old and doesn't fully match these; apply them to new/changed code, don't rewrite legacy code to match.
 - Business logic lives in service classes, namespaced by model (e.g. `Drafts::AdvancePick`), not in model classes. Models keep associations, validations, scopes.
 - Services are called with a class method taking keyword arguments (e.g. `Drafts::MakePick.call(draft_participant:, cube_card:)`) that delegates to `new(...).call`. They live in `app/services/<model plural>/`.
+- Ruby: when calling a method with keyword arguments, use hash value omission whenever the value is a local variable or method with the same name (`call(draft:, user:)`, not `call(draft: draft, user: user)`).
 - Small stateless shared helpers that don't belong to one model (e.g. `BusinessDays.off?`) are plain modules/classes in `app/models/`.
 - Frontend: use ViewComponent components and Turbo (frames/streams) before reaching for custom JavaScript.
 - File uploads use Active Storage on local disk. Validate and serve files through our own controllers (Active Storage routes are not drawn); no server-side variants.

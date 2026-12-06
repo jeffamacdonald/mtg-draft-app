@@ -73,7 +73,7 @@ RSpec.describe DraftsController, type: :request do
   describe 'POST #add_participant' do
     let(:owner) { create(:user) }
     let(:other) { create(:user) }
-    let(:draft) { create(:draft, status: DraftStatus.pending, owner: owner) }
+    let(:draft) { create(:draft, status: DraftStatus.pending, owner:) }
 
     context 'as the owner' do
       before { sign_in owner }

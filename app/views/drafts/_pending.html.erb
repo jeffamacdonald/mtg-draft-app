@@ -19,4 +19,4 @@
   </div>
 <% end %>
 <%= render(DraftDetailsComponent.new(draft: @draft)) %>
-<%= render(ParticipantsListComponent.new(draft: @draft, current_user: current_user)) %>
+<%= render(ParticipantsListComponent.new(draft: @draft, current_user:)) %>
