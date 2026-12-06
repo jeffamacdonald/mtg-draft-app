@@ -46,6 +46,7 @@ class DraftsController < ApplicationController
         rounds: create_params[:rounds],
         timer_minutes: create_params[:timer_minutes],
         cube: Cube.active.find(create_params[:cube_id]),
+        league: League.find_by(id: create_params[:league_id]),
         owner: current_user,
         status: DraftStatus.pending,
         transfers_allowed: create_params[:transfers_allowed]
@@ -86,6 +87,7 @@ class DraftsController < ApplicationController
       :name,
       :rounds,
       :cube_id,
+      :league_id,
       :timer_minutes,
       :transfers_allowed
     )

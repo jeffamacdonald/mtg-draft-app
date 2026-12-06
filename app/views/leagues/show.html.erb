@@ -1,0 +1,47 @@
+<%= render(TitleCardComponent.new(title: @league.name)) %>
+
+<%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
+  <div class="card-header">Leaderboard</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th class="text-start">Drafter</th>
+          <th>Drafts</th>
+          <th>Pts</th>
+          <th>Matches</th>
+          <th>Match Win %</th>
+          <th>Games</th>
+          <th>Game Win %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @leaderboard.each.with_index(1) do |row, rank| %>
+          <tr>
+            <td><%= rank %></td>
+            <td class="text-start"><%= row.user.username %></td>
+            <td><%= row.drafts %></td>
+            <td><%= row.match_points %></td>
+            <td><%= row.match_wins %>-<%= row.match_losses %>-<%= row.match_draws %></td>
+            <td><%= number_to_percentage(row.match_win_rate * 100, precision: 1) %></td>
+            <td><%= row.game_wins %>-<%= row.game_losses %>-<%= row.game_draws %></td>
+            <td><%= number_to_percentage(row.game_win_rate * 100, precision: 1) %></td>
+          </tr>
+        <% end %>
+        <% if @leaderboard.empty? %>
+          <tr><td colspan="8">No drafts in this league yet.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<% if @drafts.any? %>
+  <h2 class="h5 text-center">Drafts</h2>
+  <ul class="list-unstyled text-center">
+    <% @drafts.each do |draft| %>
+      <li><%= link_to draft.name, draft_path(draft) %></li>
+    <% end %>
+  </ul>
+<% end %>
