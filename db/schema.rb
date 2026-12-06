@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_04_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -135,10 +135,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_04_120000) do
     t.boolean "transfers_allowed", default: false, null: false
     t.integer "participants_count", default: 0, null: false
     t.integer "last_pick_number", default: 0, null: false
+    t.uuid "league_id"
     t.index ["cube_id"], name: "index_drafts_on_cube_id"
+    t.index ["league_id"], name: "index_drafts_on_league_id"
     t.index ["name"], name: "index_drafts_on_name"
     t.index ["status"], name: "index_drafts_on_status"
     t.index ["user_id"], name: "index_drafts_on_user_id"
+  end
+
+  create_table "leagues", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_leagues_on_name", unique: true
   end
 
   create_table "participant_picks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -283,6 +292,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_04_120000) do
   add_foreign_key "draft_participants", "drafts"
   add_foreign_key "draft_participants", "users"
   add_foreign_key "drafts", "cubes"
+  add_foreign_key "drafts", "leagues"
   add_foreign_key "drafts", "users"
   add_foreign_key "participant_picks", "cube_cards"
   add_foreign_key "participant_picks", "draft_participants"

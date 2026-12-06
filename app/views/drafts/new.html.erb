@@ -27,6 +27,10 @@
           <%= f.label :cube_id, "Cube", class: "fw-bold" %>
           <%= f.collection_select :cube_id, Cube.active.where(owner: current_user).order(:name), :id, :name, {}, {class: "d-block", data: {controller: "pixel-select"}} %>
         </div>
+        <div class="col-12">
+          <%= f.label :league_id, "League (optional)", class: "fw-bold" %>
+          <%= f.collection_select :league_id, League.order(:name), :id, :name, { include_blank: "None" }, {class: "d-block", data: {controller: "pixel-select"}} %>
+        </div>
       </div>
     </div>
 

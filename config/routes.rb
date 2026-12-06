@@ -36,6 +36,7 @@ Rails.application.routes.draw do
     end
   end
   resources :surrogate_draft_participants, only: [:new, :create]
+  resources :leagues, only: [ :index, :new, :create, :show ]
   resources :tournaments, only: [ :index, :new, :create, :show ]
   resources :tournament_rounds, only: [ :update ]
   resources :tournament_players, only: [] do

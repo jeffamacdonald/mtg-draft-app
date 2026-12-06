@@ -1,0 +1,17 @@
+<%= render(DisplayCardComponent.new(width: :md)) do %>
+  <div class="card-header">NEW LEAGUE</div>
+  <%= form_with(model: @league) do |f| %>
+    <div class="pt-3 row justify-content-center">
+      <div class="col-11 col-md-6 text-start">
+        <% @league.errors.full_messages.each do |message| %>
+          <div class="text-danger"><%= message %></div>
+        <% end %>
+        <%= f.label :name, "League Name", class: "fw-bold" %>
+        <%= f.text_field :name, class: "d-block" %>
+      </div>
+    </div>
+    <div class="text-center">
+      <%= render(ButtonComponent.new(variation: :primary, classes: "mb-2 mt-2")) { "Create" } %>
+    </div>
+  <% end %>
+<% end %>

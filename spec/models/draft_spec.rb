@@ -14,18 +14,21 @@
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  cube_id            :uuid
+#  league_id          :uuid
 #  user_id            :uuid
 #
 # Indexes
 #
-#  index_drafts_on_cube_id  (cube_id)
-#  index_drafts_on_name     (name)
-#  index_drafts_on_status   (status)
-#  index_drafts_on_user_id  (user_id)
+#  index_drafts_on_cube_id    (cube_id)
+#  index_drafts_on_league_id  (league_id)
+#  index_drafts_on_name       (name)
+#  index_drafts_on_status     (status)
+#  index_drafts_on_user_id    (user_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (cube_id => cubes.id)
+#  fk_rails_...  (league_id => leagues.id)
 #  fk_rails_...  (user_id => users.id)
 #
 require 'rails_helper'

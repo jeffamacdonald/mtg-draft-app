@@ -1,0 +1,12 @@
+<%= render(DisplayCardComponent.new(width: :md)) do %>
+  <div class="card-header">LEAGUES</div>
+  <ul class="list-unstyled my-3">
+    <% @leagues.each do |league| %>
+      <li><%= link_to league.name, league_path(league) %></li>
+    <% end %>
+    <% if @leagues.empty? %><li>No leagues yet.</li><% end %>
+  </ul>
+  <div class="text-center">
+    <%= render(ButtonComponent.new(url: new_league_path, variation: :primary, classes: "mb-2")) { "New League" } %>
+  </div>
+<% end %>

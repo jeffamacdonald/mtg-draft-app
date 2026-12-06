@@ -34,6 +34,11 @@ class TournamentPlayer < ApplicationRecord
 
   scope :active, -> { where(dropped: false) }
 
+  # The user who plays this deck
+  def pilot
+    surrogate || draft_participant.user
+  end
+
   def display_name
     surrogate ? surrogate.username : draft_participant.display_name
   end
