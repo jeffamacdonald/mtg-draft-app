@@ -37,7 +37,8 @@ $border-radius:    2px;
 $border-radius-sm: 2px;
 $border-radius-lg: 3px;
 
-$btn-font-family: $font-pixel;
+// Bootstrap 5.3 interpolates this into a CSS variable, which drops the quotes; unquoted "2P" is invalid.
+$btn-font-family: unquote('"Press Start 2P", ui-monospace, monospace');
 $btn-font-size:   .65rem;
 $btn-font-weight: 400;
 $btn-padding-y:   .6rem;
@@ -59,6 +60,7 @@ $list-group-bg:         $parchment;
 $list-group-color:      $ink;
 $text-muted:            #5a4528;
 $table-color:           $ink;
+$table-bg:              transparent; // 5.3 defaults to the (dark) body bg
 
 // Font for form fields and dropdowns (swap to $font-body for pixel).
 $font-field:      $font-display;

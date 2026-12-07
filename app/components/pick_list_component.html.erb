@@ -32,7 +32,7 @@
       </div>
     </div>
     <div class="table-responsive fs-6 position-relative <%= "draft-images-editable" if can_edit_images? %>">
-      <table class="small-table table table-bordered font-display pick-style-<%= style %> <%= font_size %>">
+      <table class="pick-list-table small-table table table-bordered font-display pick-style-<%= style %> <%= font_size %>">
         <thead>
           <%= render(PickListHeaderComponent.new(draft: draft, participants: ordered_participants, active_participant: context.active_participant, font_size: font_size)) %>
         </thead>

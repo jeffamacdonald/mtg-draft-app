@@ -25,6 +25,17 @@
   }
 }
 
+// Navbar items are ButtonComponents with .nav-link; Bootstrap 5.3's .nav-link vars would override the button's look.
+.btn.nav-link {
+  padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
+  font-size: var(--bs-btn-font-size);
+  font-weight: var(--bs-btn-font-weight);
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+  &.active { color: var(--bs-btn-active-color); background-color: var(--bs-btn-active-bg); border-color: var(--bs-btn-active-border-color); }
+}
+
 // Ghost: transparent with a gold edge (ButtonComponent variation :ghost).
 .btn-ghost {
   background: transparent; color: $gold; border-color: $gold;
@@ -60,6 +71,9 @@
   }
   > tbody > tr:nth-child(even) > * { background-color: rgba(90, 60, 20, .08); }
 }
+
+// Thicker line separating the Rd column from the picks.
+.pick-list-table > thead > tr > :first-child, .pick-list-table > tbody > tr > :first-child { border-right: 3px solid #1a1008; }
 
 // Timer card shrinks to its text (the row centers it) instead of taking a grid column.
 .row > .timer-card { flex: 0 0 auto; width: auto; max-width: 100%; }
