@@ -1,8 +1,8 @@
 services:
   pg:
-    image: postgres:12.2-alpine
+    image: postgres:16-alpine
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - pg16-data:/var/lib/postgresql/data
     ports:
       - 127.0.0.1:5433:5432
     environment:
@@ -57,5 +57,5 @@ services:
       - redis
 
 volumes:
-  pg-data:
+  pg16-data:
   redis-data:
