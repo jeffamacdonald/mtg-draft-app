@@ -1,5 +1,5 @@
 # Use Ubuntu-based Ruby image instead of Alpine to avoid native extension issues
-FROM ruby:3.3.0
+FROM ruby:3.3.14
 
 WORKDIR /app
 
@@ -34,7 +34,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpq-dev \
-    postgresql-client-14 \
+    postgresql-client-16 \
     nodejs \
     yarn \
     libffi-dev \
