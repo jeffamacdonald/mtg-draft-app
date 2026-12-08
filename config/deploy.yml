@@ -83,7 +83,7 @@ builder:
 # Use accessory services (secrets come from .env).
 accessories:
   db:
-    image: postgres:12.2-alpine
+    image: postgres:16-alpine
     host: 159.65.75.94
     env:
       clear:
@@ -92,7 +92,7 @@ accessories:
       secret:
         - POSTGRES_PASSWORD
     directories:
-      - data:/var/lib/postgresql/data
+      - data16:/var/lib/postgresql/data
     options:
       network: "private"
 
