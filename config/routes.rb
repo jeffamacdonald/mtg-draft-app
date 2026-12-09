@@ -52,7 +52,7 @@ Rails.application.routes.draw do
       post :cancel
     end
   end
-  devise_for :users, :controllers => { registrations: "users/registrations" }
+  devise_for :users, controllers: { registrations: "users/registrations" }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   mount ActionCable.server => '/cable'
   authenticate :user, lambda { |u| u.admin? } do
