@@ -8,7 +8,7 @@ class LeaguesController < ApplicationController
   end
 
   def create
-    @league = League.new(params.require(:league).permit(:name))
+    @league = League.new(params.require(:league).permit(:name, :counted_drafts))
     if @league.save
       redirect_to league_path(@league)
     else
