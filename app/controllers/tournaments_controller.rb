@@ -48,7 +48,7 @@ class TournamentsController < ApplicationController
 
   def set_tournament
     @tournament = Tournament.includes(:draft, tournament_players: :draft_participant).find(params[:id])
-    require_tournament_participant(@tournament)
+    @participant = tournament_participant?(@tournament)
   end
 
   # Swiss rounds only apply to swiss and hybrid; the cut only to hybrid

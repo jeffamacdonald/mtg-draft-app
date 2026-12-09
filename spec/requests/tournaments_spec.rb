@@ -131,6 +131,19 @@ RSpec.describe "Tournaments", type: :request do
     end
   end
 
+  describe "Tournament button on a completed draft" do
+    it "is shown to someone outside the draft, without the create option" do
+      other = create(:draft, status: DraftStatus.completed)
+      get draft_path(other)
+      expect(response.body).not_to include("Create Tournament")
+
+      create_list(:draft_participant, 2, draft: other)
+      tournament = Tournaments::Create.call(draft: other, kind: "swiss", swiss_rounds: 1)
+      get draft_path(other)
+      expect(response.body).to include(%(href="#{tournament_path(tournament)}"))
+    end
+  end
+
   describe "GET /tournaments/:id" do
     let!(:tournament) { Tournaments::Create.call(draft:, kind: "swiss", swiss_rounds: 2) }
 
@@ -140,6 +153,16 @@ RSpec.describe "Tournaments", type: :request do
       expect(response).to be_successful
       expect(response.body).to include("Swiss Round 1", "Standings")
       expect(response.body.scan("Select result").size).to eq(2)
+    end
+
+    it "lets someone outside the draft view it, without the result form" do
+      sign_in create(:user)
+
+      get tournament_path(tournament)
+
+      expect(response).to be_successful
+      expect(response.body).to include("Swiss Round 1", "Standings")
+      expect(response.body).not_to include("Select result")
     end
 
     context "when the tournament is hybrid and in its elimination stage" do
@@ -236,13 +259,6 @@ RSpec.describe "Tournaments", type: :request do
       expect(response.body).to include("Previous rounds", "Swiss Round 2")
     end
 
-    it "turns away someone who isn't in the draft" do
-      sign_in create(:user)
-
-      get tournament_path(tournament)
-
-      expect(response).to redirect_to(drafts_path)
-    end
   end
 
   describe "the draft page" do
