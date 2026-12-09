@@ -61,6 +61,8 @@ gem "faraday_middleware"
 gem "view_component"
 gem "pg_search"
 gem "sidekiq"
+# Sidekiq 7.2 breaks on connection_pool 3 (its scheduler thread crashes); drop when moving to Sidekiq 8
+gem "connection_pool", "< 3"
 gem "holidays"
 gem "rails_autolink"
 
