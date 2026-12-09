@@ -19,6 +19,45 @@ RSpec.describe Tournaments::Create do
     expect(tournament.tournament_rounds.first).to be_swiss
   end
 
+  describe "championship" do
+    let(:league) { create(:league) }
+    let(:draft) { create(:draft, status: DraftStatus.completed, league:) }
+
+    it "marks the tournament as the league's championship and completes the league" do
+      tournament = create_tournament(championship: true)
+
+      expect(tournament).to be_persisted
+      expect(tournament).to be_championship
+      expect(league.reload).to be_completed
+    end
+
+    it "leaves the league active for an ordinary tournament" do
+      create_tournament
+
+      expect(league.reload).to be_active
+    end
+
+    it "rejects a second championship in the same league" do
+      create_tournament(championship: true)
+      other_draft = create(:draft, status: DraftStatus.completed, league:)
+      create_list(:draft_participant, 4, draft: other_draft)
+
+      tournament = described_class.call(draft: other_draft, kind: "swiss", swiss_rounds: 2, championship: true)
+
+      expect(tournament).not_to be_persisted
+      expect(tournament.errors.full_messages).to include("This league already has a championship")
+    end
+
+    it "rejects a championship for a draft that is not in a league" do
+      draft.update!(league: nil)
+
+      tournament = create_tournament(championship: true)
+
+      expect(tournament).not_to be_persisted
+      expect(tournament.errors.full_messages).to include("A championship needs a draft in a league")
+    end
+  end
+
   describe "surrogates" do
     let(:missing) { draft.draft_participants.first }
     let(:dropped_out) { draft.draft_participants.second }

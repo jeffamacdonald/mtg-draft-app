@@ -53,12 +53,13 @@ class TournamentsController < ApplicationController
 
   # Swiss rounds only apply to swiss and hybrid; the cut only to hybrid
   def create_params
-    permitted = params.require(:tournament).permit(:kind, :swiss_rounds, :cut_size)
+    permitted = params.require(:tournament).permit(:kind, :swiss_rounds, :cut_size, :championship)
     kind = Tournament.kinds.key?(permitted[:kind]) ? permitted[:kind] : "swiss"
     {
       kind:,
       swiss_rounds: (permitted[:swiss_rounds].presence&.to_i unless kind == "single_elimination"),
-      cut_size: (permitted[:cut_size].presence&.to_i if kind == "hybrid")
+      cut_size: (permitted[:cut_size].presence&.to_i if kind == "hybrid"),
+      championship: ActiveModel::Type::Boolean.new.cast(permitted[:championship]) || false
     }
   end
 

@@ -5,6 +5,7 @@
 #  id             :uuid             not null, primary key
 #  counted_drafts :integer
 #  name           :string           not null
+#  status         :string           default("active"), not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #

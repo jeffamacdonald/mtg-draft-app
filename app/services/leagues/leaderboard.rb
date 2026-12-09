@@ -4,7 +4,7 @@ module Leagues
   # Ranks the drafters of a league by their tournament results across all of its drafts.
   # Results belong to whoever played the deck: the surrogate when there is one, otherwise the drafter.
   # Drafts counts only the drafts a user took part in as a drafter.
-  # Only reported matches count; byes are scored as 2-0 wins.
+  # Only reported matches count; byes are scored as 2-0 wins. The league's championship is left out entirely.
   # Ordered like Tournaments::Standings: match points, opponents' match-win %, game-win %, opponents'
   # game-win %. Each draft's opponent percentages come from that draft's standings and are combined
   # across drafts weighted by the number of opponents faced.
@@ -39,7 +39,7 @@ module Leagues
 
     def call
       rows = Hash.new { |hash, user| hash[user] = new_row(user) }
-      DraftParticipant.where(draft: league.drafts).includes(:user).each { |participant| rows[participant.user].drafts += 1 }
+      DraftParticipant.where(draft: scoring_drafts).includes(:user).each { |participant| rows[participant.user].drafts += 1 }
 
       draft_results.group_by { |(user, _draft_id), _result| user }.each do |user, results|
         counted(user, results).each { |(_user, draft_id), result| add(rows[user], result, standings.fetch([ user, draft_id ])) }
@@ -51,6 +51,10 @@ module Leagues
     private
 
     attr_reader :league
+
+    def scoring_drafts
+      league.drafts.where.not(id: Tournament.championships.select(:draft_id))
+    end
 
     def new_row(user)
       Row.new(user:, drafts: 0, match_wins: 0, match_losses: 0, match_draws: 0,
@@ -82,7 +86,7 @@ module Leagues
 
     # Each player's standing in each draft's tournament, by [user, draft id]; a lower key is better.
     def standings
-      @standings ||= league.drafts.includes(tournament: { tournament_players: [ :surrogate, { draft_participant: :user } ] })
+      @standings ||= scoring_drafts.includes(tournament: { tournament_players: [ :surrogate, { draft_participant: :user } ] })
                            .each_with_object({}) do |draft, standings|
         next unless draft.tournament
 
@@ -104,7 +108,7 @@ module Leagues
 
     def reported_matches
       TournamentMatch.joins(tournament_round: :tournament)
-                     .where(tournaments: { draft_id: league.drafts.select(:id) })
+                     .where(tournaments: { draft_id: scoring_drafts.select(:id) })
                      .where.not(reported_at: nil)
                      .includes(tournament_round: :tournament,
                                player1: [ :surrogate, { draft_participant: :user } ],

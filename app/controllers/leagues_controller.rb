@@ -20,5 +20,21 @@ class LeaguesController < ApplicationController
     @league = League.find(params[:id])
     @leaderboard = Leagues::Leaderboard.call(league: @league)
     @drafts = @league.drafts.order(created_at: :desc)
+    set_championship
+  end
+
+  private
+
+  # Swiss and hybrid championships show standings; a single elimination one shows its final
+  def set_championship
+    @championship = @league.tournaments.championships.first
+    return unless @championship
+
+    if @championship.single_elimination?
+      @championship_final = @championship.tournament_rounds
+                                         .includes(tournament_matches: [ { player1: :draft_participant }, { player2: :draft_participant } ]).last
+    else
+      @championship_standings = Tournaments::Standings.call(tournament: @championship)
+    end
   end
 end
