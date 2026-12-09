@@ -3,6 +3,7 @@
 # Table name: tournaments
 #
 #  id           :uuid             not null, primary key
+#  championship :boolean          default(FALSE), not null
 #  cut_size     :integer
 #  kind         :string           not null
 #  status       :string           default("active"), not null

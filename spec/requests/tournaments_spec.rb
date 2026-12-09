@@ -29,6 +29,15 @@ RSpec.describe "Tournaments", type: :request do
       expect(response.body).to include("Create Tournament")
     end
 
+    it "offers the championship option only when the draft is in a league" do
+      get new_tournament_path(draft_id: draft.id)
+      expect(response.body).not_to include("League championship")
+
+      draft.update!(league: create(:league))
+      get new_tournament_path(draft_id: draft.id)
+      expect(response.body).to include("League championship")
+    end
+
     it "turns away someone who isn't in the draft" do
       other = create(:draft, status: DraftStatus.completed)
 
@@ -62,6 +71,30 @@ RSpec.describe "Tournaments", type: :request do
       expect(response).to redirect_to(tournament_path(tournament))
       expect(tournament).to be_swiss
       expect(tournament.tournament_rounds.count).to eq(1)
+    end
+
+    it "creates the league's championship and completes the league" do
+      league = create(:league)
+      draft.update!(league:)
+
+      post tournaments_path(draft_id: draft.id), params: { tournament: { kind: "swiss", swiss_rounds: "2", championship: "1" } }
+
+      expect(draft.reload.tournament).to be_championship
+      expect(league.reload).to be_completed
+    end
+
+    it "shows an error when the league already has a championship" do
+      league = create(:league)
+      draft.update!(league:)
+      other_draft = create(:draft, status: DraftStatus.completed, league:)
+      create_list(:draft_participant, 4, draft: other_draft)
+      Tournaments::Create.call(draft: other_draft, kind: "swiss", swiss_rounds: 2, championship: true)
+
+      post tournaments_path(draft_id: draft.id), params: { tournament: { kind: "swiss", swiss_rounds: "2", championship: "1" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("This league already has a championship")
+      expect(draft.reload.tournament).to be_nil
     end
 
     it "ignores fields that don't apply to the format" do

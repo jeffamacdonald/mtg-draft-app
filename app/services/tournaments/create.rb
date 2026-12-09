@@ -3,16 +3,17 @@
 module Tournaments
   # Creates a tournament for a completed draft, enrolls every participant, and pairs round 1.
   # Returns the tournament; when the options are invalid it is unsaved and has errors.
+  # A championship marks its league completed and is left out of the league's leaderboard.
   class Create
     # swaps: { draft_participant_id => surrogate user id }. A blank user id drops that drafter before pairing.
-    def self.call(draft:, kind:, swiss_rounds: nil, cut_size: nil, swaps: {})
-      new(draft:, kind:, swiss_rounds:, cut_size:, swaps:).call
+    def self.call(draft:, kind:, swiss_rounds: nil, cut_size: nil, championship: false, swaps: {})
+      new(draft:, kind:, swiss_rounds:, cut_size:, championship:, swaps:).call
     end
 
-    def initialize(draft:, kind:, swiss_rounds:, cut_size:, swaps:)
+    def initialize(draft:, kind:, swiss_rounds:, cut_size:, championship:, swaps:)
       @draft = draft
       @swaps = swaps
-      @tournament = Tournament.new(draft:, kind:, swiss_rounds:, cut_size:)
+      @tournament = Tournament.new(draft:, kind:, swiss_rounds:, cut_size:, championship:)
     end
 
     def call
@@ -20,6 +21,7 @@ module Tournaments
 
       Tournament.transaction do
         tournament.save!
+        draft.league.completed! if tournament.championship?
         draft.draft_participants.each { |draft_participant| enroll(draft_participant) }
         tournament.single_elimination? ? PairEliminationRound.call(tournament:) : PairSwissRound.call(tournament:)
       end

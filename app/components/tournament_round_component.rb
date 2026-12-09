@@ -4,9 +4,10 @@
 class TournamentRoundComponent < ViewComponent::Base
   ELIMINATION_TITLES = { 1 => "Final", 2 => "Semifinals", 4 => "Quarterfinals" }.freeze
 
-  def initialize(round:, editable: false)
+  def initialize(round:, editable: false, prefix: nil)
     @round = round
     @editable = editable
+    @prefix = prefix
   end
 
   private
@@ -14,6 +15,10 @@ class TournamentRoundComponent < ViewComponent::Base
   attr_reader :round, :editable
 
   def title
+    [ @prefix, round_name ].compact.join(" ")
+  end
+
+  def round_name
     return "Swiss Round #{round.number}" if round.swiss?
 
     size = round.tournament_matches.size

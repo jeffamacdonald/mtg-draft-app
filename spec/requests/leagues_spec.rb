@@ -41,6 +41,37 @@ RSpec.describe "Leagues", type: :request do
     expect(League.count).to eq(0)
   end
 
+  describe "championship" do
+    let(:league) { create(:league) }
+    let(:draft) { create(:draft, league:, status: DraftStatus.completed) }
+
+    before { create_list(:draft_participant, 4, draft:) }
+
+    it "shows the championship standings above the leaderboard and marks the league completed" do
+      Tournaments::Create.call(draft:, kind: "swiss", swiss_rounds: 2, championship: true)
+
+      get league_path(league)
+
+      expect(response.body).to include("Championship Standings (In progress)", "Completed")
+      expect(response.body.index("Championship Standings")).to be < response.body.index("Leaderboard")
+    end
+
+    it "shows the latest round of a single elimination championship" do
+      Tournaments::Create.call(draft:, kind: "single_elimination", championship: true)
+
+      get league_path(league)
+
+      expect(response.body).to include("Championship Semifinals")
+    end
+
+    it "shows no championship card for an active league" do
+      get league_path(league)
+
+      expect(response.body).not_to include("Championship")
+      expect(response.body).to include("Active")
+    end
+  end
+
   it "lets a draft be created in a league" do
     league = create(:league)
     cube = create(:cube, owner: user)

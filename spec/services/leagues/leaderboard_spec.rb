@@ -56,6 +56,18 @@ RSpec.describe Leagues::Leaderboard do
     expect(rows.select { |row| [ alice, bob ].include?(row.user) }.map(&:user)).to eq([ alice, bob ])
   end
 
+  it "leaves the championship out of the results and the draft count" do
+    play(create(:draft, league:, status: DraftStatus.completed), alice, bob, 2, 0)
+    championship = create(:draft, league:, status: DraftStatus.completed)
+    play(championship, bob, alice, 2, 0)
+    championship.tournament.update!(championship: true)
+
+    rows = described_class.call(league:)
+
+    expect(rows.find { |row| row.user == alice }).to have_attributes(drafts: 1, match_wins: 1, match_losses: 0)
+    expect(rows.find { |row| row.user == bob }).to have_attributes(drafts: 1, match_wins: 0, match_losses: 1)
+  end
+
   it "gives a surrogate's results to the surrogate, not the drafter" do
     draft = create(:draft, league:, status: DraftStatus.completed)
     tournament = create(:tournament, draft:)

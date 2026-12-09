@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -149,6 +149,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "counted_drafts"
+    t.string "status", default: "active", null: false
     t.index ["name"], name: "index_leagues_on_name", unique: true
   end
 
@@ -236,6 +237,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_120000) do
     t.integer "cut_size"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "championship", default: false, null: false
     t.index ["draft_id"], name: "index_tournaments_on_draft_id", unique: true
     t.index ["status"], name: "index_tournaments_on_status"
   end

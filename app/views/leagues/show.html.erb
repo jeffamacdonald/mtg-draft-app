@@ -1,4 +1,14 @@
 <%= render(TitleCardComponent.new(title: @league.name)) %>
+<p class="text-center"><%= @league.status.humanize %></p>
+
+<% if @championship %>
+  <% in_progress = @championship.completed? ? "" : " (In progress)" %>
+  <% if @championship_standings %>
+    <%= render(TournamentStandingsComponent.new(rows: @championship_standings, title: "Championship Standings#{in_progress}")) %>
+  <% elsif @championship_final %>
+    <%= render(TournamentRoundComponent.new(round: @championship_final, prefix: "Championship")) %>
+  <% end %>
+<% end %>
 
 <%= render(DisplayCardComponent.new(width: :lg, classes: "mb-3")) do %>
   <div class="card-header">Leaderboard</div>

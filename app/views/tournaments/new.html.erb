@@ -29,6 +29,12 @@
               <%= f.label :cut_size, "Players in the single elimination (hybrid)", class: "form-label" %>
               <%= f.number_field :cut_size, min: 2, class: "form-control" %>
             </div>
+            <% if @draft.league %>
+              <div class="form-check mb-3">
+                <%= f.check_box :championship, class: "form-check-input" %>
+                <%= f.label :championship, "League championship (left out of the leaderboard, and completes the league)", class: "form-check-label" %>
+              </div>
+            <% end %>
             <div class="mb-3">
               <label class="form-label">Drop a player or swap for a surrogate</label>
               <div data-tournament-swaps-target="rows"></div>
