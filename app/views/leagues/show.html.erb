@@ -23,9 +23,9 @@
           <th>Drafts</th>
           <th>Pts</th>
           <th>Matches</th>
-          <th>Match Win %</th>
+          <th>OMW</th>
           <th>Games</th>
-          <th>Game Win %</th>
+          <th>OGW</th>
         </tr>
       </thead>
       <tbody>
@@ -36,9 +36,9 @@
             <td><%= row.drafts %></td>
             <td><%= row.match_points %></td>
             <td><%= row.match_wins %>-<%= row.match_losses %>-<%= row.match_draws %></td>
-            <td><%= number_to_percentage(row.match_win_rate * 100, precision: 1) %></td>
+            <td><%= number_to_percentage(row.omw * 100, precision: 1) %></td>
             <td><%= row.game_wins %>-<%= row.game_losses %>-<%= row.game_draws %></td>
-            <td><%= number_to_percentage(row.game_win_rate * 100, precision: 1) %></td>
+            <td><%= number_to_percentage(row.ogw * 100, precision: 1) %></td>
           </tr>
         <% end %>
         <% if @leaderboard.empty? %>
