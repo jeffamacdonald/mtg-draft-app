@@ -21,9 +21,13 @@ class ApplicationController < ActionController::Base
   end
 
   # Drafters and the surrogates piloting their decks
+  def tournament_participant?(tournament)
+    tournament.draft.draft_participants.exists?(user: current_user) ||
+      tournament.tournament_players.exists?(surrogate: current_user)
+  end
+
   def require_tournament_participant(tournament)
-    return if tournament.draft.draft_participants.exists?(user: current_user)
-    return if tournament.tournament_players.exists?(surrogate: current_user)
+    return if tournament_participant?(tournament)
 
     flash[:error] = "Only participants of this draft can do that."
     redirect_to drafts_path, status: :see_other

@@ -7,14 +7,14 @@
 
 <%# The current round is the results form; a finished tournament lists every round below instead %>
 <% if @tournament.active? %>
-  <%= render(TournamentRoundComponent.new(round: current_round, editable: true)) %>
+  <%= render(TournamentRoundComponent.new(round: current_round, editable: @participant)) %>
 <% end %>
 
 <%# Draws nothing until the tournament has elimination rounds %>
 <%= render(TournamentBracketComponent.new(rounds: @rounds)) %>
 
 <% if @standings %>
-  <%= render(TournamentStandingsComponent.new(rows: @standings, droppable: @tournament.active? && current_round.swiss?)) %>
+  <%= render(TournamentStandingsComponent.new(rows: @standings, droppable: @participant && @tournament.active? && current_round.swiss?)) %>
 <% end %>
 
 <%# Elimination rounds are in the bracket %>

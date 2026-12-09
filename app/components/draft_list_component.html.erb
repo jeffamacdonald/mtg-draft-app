@@ -22,7 +22,7 @@
           <ul class="list-unstyled text-center mt-2">
             <% tab[:drafts].each do |draft| %>
               <li>
-                <%= render(ButtonComponent.new(url: draft_path(draft), variation: :link)) { draft.name } %>
+                <%= render(ButtonComponent.new(url: draft_path(draft), variation: :link)) { tab[:mark_completed] && draft.completed? ? "#{draft.name} (completed)" : draft.name } %>
               </li>
             <% end %>
           </ul>

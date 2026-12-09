@@ -12,20 +12,28 @@ RSpec.describe DraftListComponent, type: :component do
     end
   end
 
-  it "splits drafts into the user's own, joinable pending, and spectatable active" do
+  it "splits drafts into the user's own, joinable pending, and spectatable active and completed" do
     own_pending = draft_with(status: DraftStatus.pending, participant: user)
     own_active = draft_with(status: DraftStatus.active, participant: user)
     joinable = draft_with(status: DraftStatus.pending)
     spectatable = draft_with(status: DraftStatus.active)
     own_completed = draft_with(status: DraftStatus.completed, participant: user)
-    draft_with(status: DraftStatus.completed)
+    spectatable_completed = draft_with(status: DraftStatus.completed)
 
     component = described_class.new(user:)
 
     expect(component.instance_variable_get(:@active_drafts)).to contain_exactly(own_pending, own_active)
     expect(component.instance_variable_get(:@completed_drafts)).to contain_exactly(own_completed)
     expect(component.instance_variable_get(:@pending_drafts)).to contain_exactly(joinable)
-    expect(component.instance_variable_get(:@spectator_drafts)).to contain_exactly(spectatable)
+    expect(component.instance_variable_get(:@spectator_drafts)).to contain_exactly(spectatable, spectatable_completed)
+  end
+
+  it "marks completed drafts in the spectate tab" do
+    draft = draft_with(status: DraftStatus.completed)
+
+    html = render_inline(described_class.new(user:))
+
+    expect(html.css("#drafts-spectate").text).to include("#{draft.name} (completed)")
   end
 
   it "orders each section newest first" do

@@ -7,7 +7,7 @@
   <% if @draft.description.present? %>
     <%= render(DisplayCardComponent.new(width: :fit, classes: "mb-2")) { tag.div(@draft.description, class: "px-3 py-2", style: "white-space: pre-line") } %>
   <% end %>
-  <% if @context.draft_participant.present? && @draft.completed? %>
+  <% if @draft.completed? && (@draft.tournament || @context.draft_participant.present?) %>
     <div class="d-flex mb-2 justify-content-center">
       <% if @draft.tournament %>
         <%= render(ButtonComponent.new(url: tournament_path(@draft.tournament), variation: :primary)) { "Tournament" } %>
