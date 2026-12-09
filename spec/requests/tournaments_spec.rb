@@ -10,6 +10,15 @@ RSpec.describe "Tournaments", type: :request do
     create_list(:draft_participant, 3, draft:)
   end
 
+  # Reports every match, round after round, until the tournament completes
+  def play_out(tournament)
+    until tournament.reload.completed?
+      tournament.tournament_rounds.last.tournament_matches.where(reported_at: nil).each do |match|
+        Tournaments::ReportMatch.call(match:, player1_wins: 2, player2_wins: 0)
+      end
+    end
+  end
+
   describe "GET /tournaments" do
     it "lists the user's tournaments and the nav links to the page" do
       tournament = Tournaments::Create.call(draft:, kind: "swiss", swiss_rounds: 2)
@@ -131,6 +140,90 @@ RSpec.describe "Tournaments", type: :request do
       expect(response).to be_successful
       expect(response.body).to include("Swiss Round 1", "Standings")
       expect(response.body.scan("Select result").size).to eq(2)
+    end
+
+    context "when the tournament is hybrid and in its elimination stage" do
+      let(:hybrid_draft) { create(:draft, status: DraftStatus.completed) }
+      let!(:hybrid) do
+        create(:draft_participant, draft: hybrid_draft, user:)
+        create_list(:draft_participant, 3, draft: hybrid_draft)
+        Tournaments::Create.call(draft: hybrid_draft, kind: "hybrid", swiss_rounds: 1, cut_size: 4).tap do |tournament|
+          tournament.tournament_rounds.first.tournament_matches.each do |match|
+            Tournaments::ReportMatch.call(match:, player1_wins: 2, player2_wins: 0)
+          end
+        end
+      end
+
+      it "shows the bracket above the Swiss standings, and the Swiss round with the other rounds" do
+        get tournament_path(hybrid)
+
+        expect(response.body).to include("Bracket", "Semifinals", "Previous rounds", "Swiss Round 1")
+        expect(response.body.index("Bracket")).to be < response.body.index("Standings")
+      end
+
+      it "keeps the current round's form while the tournament is in progress" do
+        get tournament_path(hybrid)
+
+        expect(response.body).to include("Select result")
+      end
+
+      it "doesn't repeat a finished tournament's last round as its own card" do
+        play_out(hybrid)
+
+        get tournament_path(hybrid)
+
+        expect(response.body).to include("bracket-round", "Completed", "Swiss Round 1")
+        expect(response.body).not_to match(/card-header">\s*Final/)
+      end
+
+      it "leaves the elimination rounds out of the previous rounds" do
+        get tournament_path(hybrid)
+
+        previous = response.body[response.body.index("Previous rounds")..]
+        expect(previous).not_to include("Semifinals")
+      end
+    end
+
+    context "when the tournament is finished" do
+      def finished_tournament(kind)
+        other_draft = create(:draft, status: DraftStatus.completed)
+        create(:draft_participant, draft: other_draft, user:)
+        create_list(:draft_participant, 3, draft: other_draft)
+        options = kind == "swiss" ? { swiss_rounds: 2 } : {}
+        Tournaments::Create.call(draft: other_draft, kind:, **options).tap { |tournament| play_out(tournament) }
+      end
+
+      it "lists every Swiss round, with no separate results form for the last one" do
+        get tournament_path(finished_tournament("swiss"))
+
+        expect(response.body).to include("Completed", "Swiss Round 1", "Swiss Round 2")
+        expect(response.body).not_to include("Previous rounds", "Select result")
+      end
+
+      it "shows a single elimination tournament as a bracket with no round cards" do
+        get tournament_path(finished_tournament("single_elimination"))
+
+        expect(response.body).to include("bracket-round", "Semifinals", "Completed")
+        expect(response.body).not_to include("Select result", "Rounds")
+        expect(response.body).not_to match(/card-header">\s*(Final|Semifinals)/)
+      end
+    end
+
+    it "shows an unfinished single elimination tournament's bracket along with the results form" do
+      other_draft = create(:draft, status: DraftStatus.completed)
+      create(:draft_participant, draft: other_draft, user:)
+      create_list(:draft_participant, 3, draft: other_draft)
+      single = Tournaments::Create.call(draft: other_draft, kind: "single_elimination")
+
+      get tournament_path(single)
+
+      expect(response.body).to include("bracket-round", "Select result")
+    end
+
+    it "shows no bracket for a Swiss tournament" do
+      get tournament_path(tournament)
+
+      expect(response.body).not_to include("bracket-round")
     end
 
     it "lists previous rounds once the next is paired" do

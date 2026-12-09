@@ -5,15 +5,23 @@
   &middot; <%= link_to "Back to draft", draft_path(@tournament.draft) %>
 </p>
 
-<%= render(TournamentRoundComponent.new(round: current_round, editable: @tournament.active?)) %>
+<%# The current round is the results form; a finished tournament lists every round below instead %>
+<% if @tournament.active? %>
+  <%= render(TournamentRoundComponent.new(round: current_round, editable: true)) %>
+<% end %>
+
+<%# Draws nothing until the tournament has elimination rounds %>
+<%= render(TournamentBracketComponent.new(rounds: @rounds)) %>
 
 <% if @standings %>
   <%= render(TournamentStandingsComponent.new(rows: @standings, droppable: @tournament.active? && current_round.swiss?)) %>
 <% end %>
 
-<% if @rounds.size > 1 %>
-  <h2 class="h5 text-center">Previous rounds</h2>
-  <% @rounds[0...-1].reverse_each do |round| %>
+<%# Elimination rounds are in the bracket %>
+<% listed_rounds = (@tournament.completed? ? @rounds : @rounds[0...-1]).reject(&:elimination?) %>
+<% if listed_rounds.any? %>
+  <h2 class="h5 text-center"><%= @tournament.completed? ? "Rounds" : "Previous rounds" %></h2>
+  <% listed_rounds.reverse_each do |round| %>
     <%= render(TournamentRoundComponent.new(round: round)) %>
   <% end %>
 <% end %>

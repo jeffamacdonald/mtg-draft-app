@@ -25,16 +25,16 @@ class LeaguesController < ApplicationController
 
   private
 
-  # Swiss and hybrid championships show standings; a single elimination one shows its final
+  # Swiss and hybrid championships show standings; hybrid and single elimination ones also show the bracket
   def set_championship
     @championship = @league.tournaments.championships.first
     return unless @championship
 
-    if @championship.single_elimination?
-      @championship_final = @championship.tournament_rounds
-                                         .includes(tournament_matches: [ { player1: :draft_participant }, { player2: :draft_participant } ]).last
-    else
-      @championship_standings = Tournaments::Standings.call(tournament: @championship)
-    end
+    @championship_rounds = championship_rounds unless @championship.swiss?
+    @championship_standings = Tournaments::Standings.call(tournament: @championship) unless @championship.single_elimination?
+  end
+
+  def championship_rounds
+    @championship.tournament_rounds.includes(tournament_matches: [ { player1: :draft_participant }, { player2: :draft_participant } ])
   end
 end

@@ -25,6 +25,21 @@ RSpec.describe Tournaments::Standings do
     expect(rows.first.player).to eq(a)
   end
 
+  it "counts only the Swiss rounds in a hybrid tournament's standings" do
+    hybrid = create(:tournament, kind: "hybrid", cut_size: 2)
+    x = create(:tournament_player, tournament: hybrid)
+    y = create(:tournament_player, tournament: hybrid)
+    swiss_round = create(:tournament_round, tournament: hybrid, number: 1)
+    cut_round = create(:tournament_round, tournament: hybrid, number: 2, stage: "elimination")
+    create(:tournament_match, tournament_round: swiss_round, player1: x, player2: y, player1_wins: 2, player2_wins: 0, reported_at: Time.current)
+    create(:tournament_match, tournament_round: cut_round, player1: x, player2: y, player1_wins: 0, player2_wins: 2, reported_at: Time.current)
+
+    rows = described_class.call(tournament: hybrid)
+
+    expect(row_for(rows, x)).to have_attributes(match_points: 3, matches_played: 1)
+    expect(row_for(rows, y)).to have_attributes(match_points: 0, matches_played: 1)
+  end
+
   it "scores a drawn match as 1 point each" do
     report(a, b, 1, 1, 1)
     rows = described_class.call(tournament:)

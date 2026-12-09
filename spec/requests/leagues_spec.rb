@@ -56,12 +56,26 @@ RSpec.describe "Leagues", type: :request do
       expect(response.body.index("Championship Standings")).to be < response.body.index("Leaderboard")
     end
 
-    it "shows the latest round of a single elimination championship" do
+    it "shows a hybrid championship's bracket above its Swiss standings" do
+      tournament = Tournaments::Create.call(draft:, kind: "hybrid", swiss_rounds: 1, cut_size: 4, championship: true)
+      tournament.tournament_rounds.first.tournament_matches.each do |match|
+        Tournaments::ReportMatch.call(match:, player1_wins: 2, player2_wins: 0)
+      end
+
+      get league_path(league)
+
+      expect(response.body).to include("Championship Bracket", "Championship Standings", "Semifinals")
+      expect(response.body.index("Championship Bracket")).to be < response.body.index("Championship Standings")
+      expect(response.body.index("Championship Standings")).to be < response.body.index("Leaderboard")
+    end
+
+    it "shows a single elimination championship as a bracket, without standings" do
       Tournaments::Create.call(draft:, kind: "single_elimination", championship: true)
 
       get league_path(league)
 
-      expect(response.body).to include("Championship Semifinals")
+      expect(response.body).to include("Championship Bracket (In progress)", "Semifinals")
+      expect(response.body).not_to include("Championship Standings")
     end
 
     it "shows no championship card for an active league" do
