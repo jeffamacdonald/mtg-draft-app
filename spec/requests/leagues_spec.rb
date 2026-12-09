@@ -20,6 +20,27 @@ RSpec.describe "Leagues", type: :request do
     expect(response).to have_http_status(:unprocessable_entity)
   end
 
+  it "saves how many drafts count" do
+    post leagues_path, params: { league: { name: "Winter League", counted_drafts: "3" } }
+
+    expect(League.find_by!(name: "Winter League").counted_drafts).to eq(3)
+  end
+
+  it "counts all drafts when the limit is left blank" do
+    post leagues_path, params: { league: { name: "Winter League", counted_drafts: "" } }
+
+    expect(League.find_by!(name: "Winter League").counted_drafts).to be_nil
+  end
+
+  it "rejects a counted drafts value that is not a positive whole number" do
+    [ "0", "-1", "2.5", "abc" ].each do |value|
+      post leagues_path, params: { league: { name: "Winter League", counted_drafts: value } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+    expect(League.count).to eq(0)
+  end
+
   it "lets a draft be created in a league" do
     league = create(:league)
     cube = create(:cube, owner: user)

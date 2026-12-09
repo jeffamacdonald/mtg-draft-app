@@ -2,10 +2,11 @@
 #
 # Table name: leagues
 #
-#  id         :uuid             not null, primary key
-#  name       :string           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
+#  id             :uuid             not null, primary key
+#  counted_drafts :integer
+#  name           :string           not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
 #
 # Indexes
 #
@@ -15,4 +16,5 @@ class League < ApplicationRecord
   has_many :drafts, dependent: :nullify
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
+  validates :counted_drafts, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 end
