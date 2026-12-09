@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby "3.3.14"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.0.0"
+gem "rails", "~> 8.1.0"
 
 # json 3.x removed options that ActiveSupport 7.1 still passes (quirks_mode); remove when Rails is upgraded
 gem "json", "~> 2.9.1"
