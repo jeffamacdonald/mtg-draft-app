@@ -83,11 +83,15 @@ RSpec.describe "Draft images", type: :request do
     end
 
     it "purges images and their files" do
+      original_adapter = ActiveJob::Base.queue_adapter
+      ActiveJob::Base.queue_adapter = :test # have_enqueued_job needs the test adapter (config uses sidekiq)
       add(png)
       blob = draft.draft_images.sole.file.blob
 
       expect { PurgeDraftImagesJob.perform_now(draft) }.to change(DraftImage, :count).to(0)
         .and have_enqueued_job(ActiveStorage::PurgeJob).with(blob)
+    ensure
+      ActiveJob::Base.queue_adapter = original_adapter
     end
   end
 
