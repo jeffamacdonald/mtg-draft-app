@@ -3,7 +3,8 @@
 module Tournaments
   # Ranks a tournament's players using the official Magic tiebreakers: match points,
   # opponents' match-win %, game-win %, then opponents' game-win %. Only reported matches
-  # count. Byes are scored as 2-0 wins and are not treated as opponents.
+  # count. Byes are scored as 2-0 wins and are not treated as opponents. A hybrid tournament's
+  # standings cover its Swiss rounds only; the single-elimination stage is shown as a bracket.
   class Standings
     Row = Struct.new(:player, :match_points, :matches_played, :game_points, :games_played,
                      :omw, :gw, :ogw, keyword_init: true)
@@ -42,9 +43,10 @@ module Tournaments
     attr_reader :tournament
 
     def reported_matches
-      TournamentMatch.joins(:tournament_round)
-                     .where(tournament_rounds: { tournament_id: tournament.id })
-                     .where.not(reported_at: nil)
+      matches = TournamentMatch.joins(:tournament_round)
+                               .where(tournament_rounds: { tournament_id: tournament.id })
+                               .where.not(reported_at: nil)
+      tournament.hybrid? ? matches.where(tournament_rounds: { stage: "swiss" }) : matches
     end
 
     def record(match, rows, opponents)

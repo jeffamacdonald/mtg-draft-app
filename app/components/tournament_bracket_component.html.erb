@@ -1,0 +1,38 @@
+<% bracket_columns = columns %>
+<%= render(DisplayCardComponent.new(width: :fit, classes: "mb-3")) do %>
+  <div class="card-header"><%= title %></div>
+  <div class="bracket" style="--bracket-columns: <%= bracket_columns.size %>">
+    <% bracket_columns.each do |column| %>
+      <div class="bracket-round">
+        <div class="bracket-round-title"><%= column[:title] %></div>
+        <div class="bracket-slots">
+          <% column[:groups].each do |group| %>
+            <div class="bracket-group <%= "bracket-pair" if column[:pairs] %>">
+              <% group.each do |match| %>
+                <div class="bracket-slot">
+                  <div class="bracket-match">
+                    <% if match %>
+                      <div class="bracket-player <%= "fw-bold" if match.winner == match.player1 %>">
+                        <span><%= player_label(match.player1) %></span><span><%= wins(match, 1) %></span>
+                      </div>
+                      <div class="bracket-player <%= "fw-bold" if match.winner && match.winner == match.player2 %>">
+                        <% if match.bye? %>
+                          <span>Bye</span>
+                        <% else %>
+                          <span><%= player_label(match.player2) %></span><span><%= wins(match, 2) %></span>
+                        <% end %>
+                      </div>
+                    <% else %>
+                      <div class="bracket-player bracket-tbd">TBD</div>
+                      <div class="bracket-player bracket-tbd">TBD</div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

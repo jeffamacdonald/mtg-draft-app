@@ -3,10 +3,12 @@
 
 <% if @championship %>
   <% in_progress = @championship.completed? ? "" : " (In progress)" %>
+  <% if @championship_rounds %>
+    <%# Single elimination has no standings card to say it's in progress %>
+    <%= render(TournamentBracketComponent.new(rounds: @championship_rounds, title: "Championship Bracket#{in_progress unless @championship_standings}")) %>
+  <% end %>
   <% if @championship_standings %>
     <%= render(TournamentStandingsComponent.new(rows: @championship_standings, title: "Championship Standings#{in_progress}")) %>
-  <% elsif @championship_final %>
-    <%= render(TournamentRoundComponent.new(round: @championship_final, prefix: "Championship")) %>
   <% end %>
 <% end %>
 
