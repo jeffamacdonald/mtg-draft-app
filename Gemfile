@@ -6,8 +6,8 @@ ruby "3.3.14"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.0"
 
-# json 3.x removed options that ActiveSupport 7.1 still passes (quirks_mode); remove when Rails is upgraded
-gem "json", "~> 2.9.1"
+# json 3 breaks faraday_middleware 1.2.0 (JSON.parse arity); remove when faraday_middleware is replaced
+gem "json", "~> 2.9"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
@@ -16,7 +16,7 @@ gem "sprockets-rails"
 gem "pg", "~> 1.1"
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 6.0"
+gem "puma"
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem "jsbundling-rails"
