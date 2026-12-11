@@ -20,10 +20,12 @@ class QueuedPicksController < ApplicationController
 		@queued_pick.destroy!
 		respond_to do |format|
       format.turbo_stream do
-        # The card modal (draft view) closes; the queue page's card disappears. Each is a no-op where absent.
+        # The card modal (draft view) closes; the queue page's and decklist's card disappears.
+        # Each is a no-op where absent.
         render turbo_stream: [
           turbo_stream.update("modal", ""),
-          turbo_stream.remove("#{@queued_pick.id}_border")
+          turbo_stream.remove("#{@queued_pick.id}_border"),
+          turbo_stream.remove("decklist_card_#{@queued_pick.cube_card_id}")
         ]
       end
       format.html { redirect_to pick_queue_draft_participant_path(@queued_pick.draft_participant) }

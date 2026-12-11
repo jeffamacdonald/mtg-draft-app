@@ -52,6 +52,7 @@ RSpec.describe QueuedPicksController, type: :request do
       expect(response).to be_successful
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(response.body).to include(%(<turbo-stream action="remove" target="#{queued_pick.id}_border">))
+      expect(response.body).to include(%(<turbo-stream action="remove" target="decklist_card_#{cube_card.id}">))
       expect(response.body).to match(/<turbo-stream action="update" target="modal">\s*<template><\/template>/)
     end
   end

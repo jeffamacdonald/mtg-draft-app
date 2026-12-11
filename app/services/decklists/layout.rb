@@ -3,8 +3,10 @@
 module Decklists
   # Arranges a participant's pool into zones of columns of cube cards. Cards with no saved
   # entry (e.g. new picks) fall into the sideboard column for their cmc (7+ share the last).
+  # The user's own queued cards that aren't owned yet are included and listed in unowned_ids.
   class Layout
     MIN_COLUMNS = 8
+    Result = Struct.new(:zones, :unowned_ids)
 
     def self.call(draft_participant:, user:)
       new(draft_participant:, user:).call
@@ -16,7 +18,9 @@ module Decklists
     end
 
     def call
-      cube_cards = draft_participant.cube_cards.includes(:card).to_a
+      owned = draft_participant.cube_cards.includes(:card).to_a
+      unowned = QueuedCards.call(draft_participant:, user:).includes(:card).to_a
+      cube_cards = owned + unowned
       entries = DecklistEntry.joins(:decklist)
         .where(decklists: { draft_participant_id: draft_participant.id, user_id: user.id })
         .index_by(&:cube_card_id)
@@ -31,7 +35,8 @@ module Decklists
         (zones["side"][[ cube_card.custom_cmc.to_i, MIN_COLUMNS - 1 ].min] ||= []) << cube_card
       end
 
-      zones.transform_values { |columns| Array.new([ columns.size, MIN_COLUMNS ].max) { |i| columns[i] || [] } }
+      zones = zones.transform_values { |columns| Array.new([ columns.size, MIN_COLUMNS ].max) { |i| columns[i] || [] } }
+      Result.new(zones, unowned.map(&:id).to_set)
     end
 
     private
