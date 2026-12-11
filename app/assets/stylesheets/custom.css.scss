@@ -24,6 +24,18 @@
   box-shadow: 0 0 0 2px #c9a227, 0 10px 18px rgba(0, 0, 0, 0.65);
 }
 
+// Decklist: cards don't enlarge on hover, so dragging stays precise.
+.decklist .cube_card__img:hover {
+  transform: none;
+}
+
+// Decklist cards stack like a solitaire tableau. Card height is ~1.39x its width and a
+// percentage margin is relative to the column width, so -111% leaves ~20% of each card showing.
+// The hovered card (z-index 2 above) comes to the front to show in full.
+.decklist [data-cube-card-id]:not(:first-child) {
+  margin-top: -111%;
+}
+
 // Picked: faded and desaturated.
 .cube_card__img__picked {
   max-width: 100%;
@@ -133,4 +145,4 @@
   left: 1rem;
   border-width: 2rem;
   border-color: white transparent transparent transparent;
-}
+}

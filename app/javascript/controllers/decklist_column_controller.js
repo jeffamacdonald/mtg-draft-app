@@ -1,0 +1,46 @@
+import { Controller } from "@hotwired/stimulus"
+import Sortable from "sortablejs"
+
+// One decklist column. Cards can be dragged between all columns; every column whose
+// contents change saves its full ordered list.
+export default class extends Controller {
+  static values = { url: String, zone: String, column: Number }
+
+  connect() {
+    this.sortable = Sortable.create(this.element, {
+      group: "decklist",
+      animation: 150,
+      ghostClass: "sortable-ghost",
+      onSort: this.save.bind(this),
+    })
+  }
+
+  disconnect() {
+    this.sortable?.destroy()
+  }
+
+  updateCounts() {
+    document.querySelectorAll("[data-zone-count]").forEach((el) => {
+      const zone = el.dataset.zoneCount
+      el.textContent = document.querySelectorAll(
+        `[data-decklist-column-zone-value="${zone}"] [data-cube-card-id]`
+      ).length
+    })
+  }
+
+  async save() {
+    this.updateCounts()
+    const ids = Array.from(this.element.querySelectorAll("[data-cube-card-id]")).map((el) => el.dataset.cubeCardId)
+
+    const response = await fetch(this.urlValue, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+      },
+      body: JSON.stringify({ zone: this.zoneValue, column: this.columnValue, cube_card_ids: ids }),
+    })
+
+    if (!response.ok) console.error("Failed to save decklist column")
+  }
+}

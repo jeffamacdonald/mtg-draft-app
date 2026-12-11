@@ -1,0 +1,22 @@
+<%= render(DisplayCardComponent.new(width: :xxl, classes: "decklist")) do %>
+  <div class="card-header fw-bold"><%= draft_participant.display_name %>'s Card Pool</div>
+  <% zones.each do |zone, columns| %>
+    <div class="fw-bold px-2 pt-2"><%= zone_title(zone) %> (<span data-zone-count="<%= zone %>"><%= columns.sum(&:size) %></span>)</div>
+    <div class="d-flex flex-row justify-content-start">
+      <% columns.each_with_index do |cube_cards, index| %>
+        <div class="flex-column"
+             style="flex: 1 1 0; min-height: 6rem; min-width: 0;"
+             data-controller="decklist-column"
+             data-decklist-column-url-value="<%= update_url %>"
+             data-decklist-column-zone-value="<%= zone %>"
+             data-decklist-column-column-value="<%= index %>">
+          <% cube_cards.each do |cube_card| %>
+            <div data-cube-card-id="<%= cube_card.id %>">
+              <%= render(MagicCardComponent.new(cube_card: cube_card, context: context)) %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

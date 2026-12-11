@@ -24,6 +24,7 @@ Rails.application.routes.draw do
       get :pick_queue
     end
     resources :transfer_portal_transactions, only: [:new]
+    resource :decklist, only: [:update]
   end
   resources :participant_picks, only: [ :new, :show, :edit, :update ] do
     member do
