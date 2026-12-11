@@ -59,7 +59,7 @@ RSpec.describe Import::DckFile do
     end
     let!(:scryfall_stub) do
       stub_request(:post, "#{Clients::Scryfall::BASE_URL}/cards/collection").with(body: expected_scryfall_params)
-        .to_return(status: 200, body: scryfall_response.to_json, headers: {})
+        .to_return(status: 200, body: scryfall_response.to_json, headers: { "Content-Type" => "application/json" })
     end
 
     subject { described_class.new(import_cards, cube).import }
@@ -246,7 +246,7 @@ RSpec.describe Import::DckFile do
 
     before do
       stub_request(:post, "#{Clients::Scryfall::BASE_URL}/cards/collection")
-        .to_return(status: 200, body: { "not_found": [], "data": [ bolt_card_hash ] }.to_json)
+        .to_return(status: 200, body: { "not_found": [], "data": [ bolt_card_hash ] }.to_json, headers: { "Content-Type" => "application/json" })
     end
 
     it "restores listed copies, updates their printing and archives cards missing from the file" do

@@ -22,7 +22,7 @@ RSpec.describe Clients::Scryfall do
     let(:status_code) {200}
     let!(:scryfall_stub) do
       stub_request(:get, "#{described_class::BASE_URL}/cards/named?#{scryfall_params}")
-        .to_return(status: status_code, body: scryfall_response.to_json, headers: {})
+        .to_return(status: status_code, body: scryfall_response.to_json, headers: { "Content-Type" => "application/json" })
     end
     let(:set) { nil }
     let(:import_card) do
@@ -119,7 +119,7 @@ RSpec.describe Clients::Scryfall do
     end
     let!(:scryfall_stub) do
       stub_request(:post, "#{described_class::BASE_URL}/cards/collection").with(body: params)
-        .to_return(status: 200, body: scryfall_response.to_json, headers: {})
+        .to_return(status: 200, body: scryfall_response.to_json, headers: { "Content-Type" => "application/json" })
     end
     let(:bolt) do
       Import::Card.new(
@@ -190,7 +190,7 @@ RSpec.describe Clients::Scryfall do
 
     def import(lines, data)
       stub_request(:post, "#{described_class::BASE_URL}/cards/collection")
-        .to_return(status: 200, body: { data: data, not_found: [] }.to_json, headers: {})
+        .to_return(status: 200, body: { data: data, not_found: [] }.to_json, headers: { "Content-Type" => "application/json" })
       described_class.new.get_card_list(lines)
     end
 

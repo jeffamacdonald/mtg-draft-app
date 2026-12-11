@@ -20,7 +20,7 @@ RSpec.describe 'ParticipantPicks', type: :request do
       draft_participant = create(:draft_participant, draft:, user:)
       open_pick = create(:participant_pick, draft_participant:, cube_card: nil)
       stub_request(:get, "https://api.scryfall.com/cards/named?exact=#{cube_card.card.name}")
-        .to_return(status: 200, body: { image_uris: { normal: nil } }.to_json)
+        .to_return(status: 200, body: { image_uris: { normal: nil } }.to_json, headers: { "Content-Type" => "application/json" })
 
       get new_participant_pick_path, params: { draft_participant_id: draft_participant.id, cube_card_id: cube_card.id }
 
@@ -34,7 +34,7 @@ RSpec.describe 'ParticipantPicks', type: :request do
       own = create(:draft_participant, draft:, user:)
       create(:participant_pick, draft_participant: other, cube_card: nil)
       stub_request(:get, "https://api.scryfall.com/cards/named?exact=#{cube_card.card.name}")
-        .to_return(status: 200, body: { image_uris: { normal: nil } }.to_json)
+        .to_return(status: 200, body: { image_uris: { normal: nil } }.to_json, headers: { "Content-Type" => "application/json" })
 
       get new_participant_pick_path, params: { draft_participant_id: other.id, cube_card_id: cube_card.id }
 

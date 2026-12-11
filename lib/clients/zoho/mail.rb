@@ -9,8 +9,8 @@ module Clients
 
       def initialize
         @client = Faraday.new BASE_URL do |faraday|
-          faraday.use Faraday::Response::RaiseError
-          faraday.response :json, :parser_options => { :symbolize_names => true }
+          faraday.response :raise_error
+          faraday.response :json, parser_options: { symbolize_names: true }
           faraday.ssl[:verify] = true
         end
       end

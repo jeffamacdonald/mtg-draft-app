@@ -176,7 +176,7 @@ RSpec.describe CubesController, type: :request do
     end
     let!(:scryfall_stub) do
       stub_request(:post, "#{Clients::Scryfall::BASE_URL}/cards/collection").with(body: expected_scryfall_params)
-        .to_return(status: 200, body: scryfall_response.to_json, headers: {})
+        .to_return(status: 200, body: scryfall_response.to_json, headers: { "Content-Type" => "application/json" })
     end
 
     before do
