@@ -43,6 +43,8 @@ export default class extends Controller {
       }
     });
 
+    // Blink red/black for the last minute, then hold solid red at zero
+    this.timeTarget.classList.toggle("last-minute", seconds > 0 && seconds <= 60);
     if (seconds === 0) {
       clearInterval(this.interval);
       this.timeTarget.classList.add("text-danger");
@@ -63,8 +65,30 @@ export default class extends Controller {
     clearTimeout(this.bannerTimeout);
     this.bannerTimeout = setTimeout(() => (this.bannerTarget.hidden = true), BANNER_SECONDS * 1000);
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(message));
-    }
+    this.speak(`Attention. ${message}.`);
+  }
+
+  // Slightly slow, full volume, and the best-sounding English voice the device has
+  speak(text) {
+    if (!("speechSynthesis" in window)) return;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9;
+    utterance.volume = 1;
+    utterance.lang = "en-US";
+    const voice = this.preferredVoice();
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.cancel(); // never talk over an earlier announcement
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Neural/"natural" and Google voices are clearer than the default robotic ones
+  preferredVoice() {
+    const english = window.speechSynthesis.getVoices().filter((voice) => voice.lang.startsWith("en"));
+    return (
+      english.find((voice) => /natural|neural/i.test(voice.name)) ||
+      english.find((voice) => /google us english|samantha|aria|jenny/i.test(voice.name)) ||
+      english.find((voice) => voice.lang === "en-US")
+    );
   }
 }
