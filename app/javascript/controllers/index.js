@@ -14,6 +14,9 @@ application.register("clipboard", ClipboardController)
 import CountdownController from "./countdown_controller"
 application.register("countdown", CountdownController)
 
+import DecklistColumnController from "./decklist_column_controller"
+application.register("decklist-column", DecklistColumnController)
+
 import DelayedRemovalController from "./delayed_removal_controller"
 application.register("delayed-removal", DelayedRemovalController)
 

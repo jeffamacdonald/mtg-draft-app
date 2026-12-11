@@ -5,5 +5,5 @@
   </div>
 </div>
 <div class="pt-2">
-  <%= render(DraftParticipantCardPoolComponent.new(draft_participant: @draft_participant)) %>
+  <%= render(DecklistComponent.new(draft_participant: @draft_participant, user: current_user)) %>
 </div>

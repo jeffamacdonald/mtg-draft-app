@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -92,6 +92,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.boolean "soft_delete", default: false, null: false
     t.index ["name"], name: "index_cubes_on_name"
     t.index ["user_id"], name: "index_cubes_on_user_id"
+  end
+
+  create_table "decklist_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "decklist_id", null: false
+    t.uuid "cube_card_id", null: false
+    t.string "zone", null: false
+    t.integer "column", default: 0, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cube_card_id"], name: "index_decklist_entries_on_cube_card_id"
+    t.index ["decklist_id", "cube_card_id"], name: "index_decklist_entries_on_decklist_id_and_cube_card_id", unique: true
+    t.index ["decklist_id"], name: "index_decklist_entries_on_decklist_id"
+  end
+
+  create_table "decklists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "draft_participant_id", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_participant_id", "user_id"], name: "index_decklists_on_draft_participant_id_and_user_id", unique: true
+    t.index ["draft_participant_id"], name: "index_decklists_on_draft_participant_id"
+    t.index ["user_id"], name: "index_decklists_on_user_id"
   end
 
   create_table "draft_images", force: :cascade do |t|
@@ -292,6 +315,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "cube_cards", "cards"
   add_foreign_key "cube_cards", "cubes"
   add_foreign_key "cubes", "users"
+  add_foreign_key "decklist_entries", "cube_cards"
+  add_foreign_key "decklist_entries", "decklists"
+  add_foreign_key "decklists", "draft_participants"
+  add_foreign_key "decklists", "users"
   add_foreign_key "draft_images", "drafts"
   add_foreign_key "draft_images", "participant_picks"
   add_foreign_key "draft_participants", "drafts"
