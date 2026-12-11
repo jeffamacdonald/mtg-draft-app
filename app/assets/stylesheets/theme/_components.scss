@@ -105,6 +105,13 @@
   box-shadow: inset 0 0 10px rgba(90, 60, 20, .45); letter-spacing: .1em; white-space: nowrap;
 }
 
+// Round clock: the draft timer look, blown up to read across a room.
+.round-clock-display { display: inline-block; max-width: calc(100vw - 2rem); box-sizing: border-box; padding-inline: 1rem; font-size: clamp(3rem, 16vw, 16rem); }
+.round-clock-display.with-hours { font-size: clamp(2rem, 11vw, 11rem); } // 7 characters instead of 5
+@keyframes round-clock-blink { 0%, 49% { color: #c00; } 50%, 100% { color: #000; } }
+.round-clock-display.last-minute { animation: round-clock-blink 1s steps(1) infinite; }
+.round-clock-banner { margin-top: .5rem; }
+
 // Dark old-frame colors need light text (black already gets .text-white from Card::ColorIdentity).
 .table td.bg-red, .table td.bg-green, .table td.bg-gray, .table td.bg-blue, .table td.bg-gold, .table td.bg-peach, .table td.bg-black {
   color: #fff;
