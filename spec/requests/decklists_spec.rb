@@ -38,11 +38,68 @@ RSpec.describe DecklistsController, type: :request do
       cube_cards.first.update!(custom_cmc: 0)
       cube_cards.last.update!(custom_cmc: 9)
 
-      layout = Decklists::Layout.call(draft_participant:, user:)
+      layout = Decklists::Layout.call(draft_participant:, user:).zones
 
       expect(layout["side"][0]).to eq([ cube_cards.first ])
       expect(layout["side"][7]).to eq([ cube_cards.last ])
       expect(layout["main"].flatten).to be_empty
+    end
+  end
+
+  describe "queued cards" do
+    let(:owner) { draft_participant.user }
+    let(:queued_card) { create(:cube_card) }
+
+    before { create(:queued_pick, draft_participant:, cube_card: queued_card, priority_number: 1) }
+
+    it "shows them to the owner as unowned, in the sideboard" do
+      layout = Decklists::Layout.call(draft_participant:, user: owner)
+
+      expect(layout.zones["side"].flatten).to include(queued_card)
+      expect(layout.unowned_ids).to eq(Set[queued_card.id])
+    end
+
+    it "links them to the queue modal on the picks page" do
+      sign_out user
+      sign_in owner
+      get picks_draft_participant_path(draft_participant)
+
+      expect(response.body).to include(ERB::Util.html_escape(new_queued_pick_path(cube_card_id: queued_card.id, draft_participant_id: draft_participant.id)))
+    end
+
+    it "hides them from other users" do
+      layout = Decklists::Layout.call(draft_participant:, user:)
+
+      expect(layout.zones["side"].flatten).not_to include(queued_card)
+    end
+
+    it "drops them once another participant picks them" do
+      create(:participant_pick, draft_id: draft_participant.draft_id, draft_participant: create(:draft_participant, draft: draft_participant.draft), cube_card: queued_card)
+
+      layout = Decklists::Layout.call(draft_participant:, user: owner)
+
+      expect(layout.zones.values.flatten(2)).not_to include(queued_card)
+    end
+
+    it "treats them as owned once the participant picks them" do
+      create(:participant_pick, draft_participant:, cube_card: queued_card)
+
+      layout = Decklists::Layout.call(draft_participant:, user: owner)
+
+      expect(layout.zones["side"].flatten).to include(queued_card)
+      expect(layout.unowned_ids).to be_empty
+    end
+
+    it "lets only the owner place them" do
+      sign_out user
+      sign_in owner
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, cube_card_ids: [ queued_card.id ] }, as: :json
+      expect(DecklistEntry.count).to eq(1)
+
+      sign_out owner
+      sign_in user
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, cube_card_ids: [ queued_card.id ] }, as: :json
+      expect(DecklistEntry.count).to eq(1)
     end
   end
 end

@@ -13,9 +13,13 @@ export default class extends Controller {
       ghostClass: "sortable-ghost",
       onSort: this.save.bind(this),
     })
+    // Keeps the counts right when a card is removed from the page (e.g. taken out of the queue).
+    this.observer = new MutationObserver(() => this.updateCounts())
+    this.observer.observe(this.element, { childList: true })
   }
 
   disconnect() {
+    this.observer?.disconnect()
     this.sortable?.destroy()
   }
 

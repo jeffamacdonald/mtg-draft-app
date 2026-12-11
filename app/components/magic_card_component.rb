@@ -1,13 +1,14 @@
 class MagicCardComponent < ViewComponent::Base
   attr_reader :cube_card, :context
 
-  def initialize(cube_card:, context:)
+  def initialize(cube_card:, context:, link_url: nil)
     @cube_card = cube_card
     @context = context
+    @link_url = link_url
   end
 
   def link_url
-    context.card_route_path(cube_card)
+    @link_url || context.card_route_path(cube_card)
   end
 
   def size_class

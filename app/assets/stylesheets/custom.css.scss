@@ -29,6 +29,12 @@
   transform: none;
 }
 
+// Queued cards the participant doesn't own yet look like picked cards on the cube list.
+.decklist__unowned img {
+  opacity: 1;
+  filter: saturate(0.5) contrast(0.7) brightness(1.15);
+}
+
 // Decklist cards stack like a solitaire tableau. Card height is ~1.39x its width and a
 // percentage margin is relative to the column width, so -111% leaves ~20% of each card showing.
 // The hovered card (z-index 2 above) comes to the front to show in full.

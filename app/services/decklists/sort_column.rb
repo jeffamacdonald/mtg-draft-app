@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Decklists
-  # Saves the full, ordered contents of one column. Cards not in the pool are ignored.
+  # Saves the full, ordered contents of one column. Cards that aren't in the pool (or the
+  # user's own queue) are ignored.
   class SortColumn
     def self.call(decklist:, zone:, column:, cube_card_ids:)
       new(decklist:, zone:, column:, cube_card_ids:).call
@@ -15,7 +16,9 @@ module Decklists
     end
 
     def call
-      pool_ids = decklist.draft_participant.cube_cards.where(id: cube_card_ids).pluck(:id)
+      draft_participant = decklist.draft_participant
+      pool_ids = draft_participant.cube_cards.where(id: cube_card_ids).pluck(:id) +
+        QueuedCards.call(draft_participant:, user: decklist.user).where(id: cube_card_ids).pluck(:id)
       entries = decklist.entries.where(cube_card_id: pool_ids).index_by(&:cube_card_id)
 
       DecklistEntry.transaction do

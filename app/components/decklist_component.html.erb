@@ -11,8 +11,8 @@
              data-decklist-column-zone-value="<%= zone %>"
              data-decklist-column-column-value="<%= index %>">
           <% cube_cards.each do |cube_card| %>
-            <div data-cube-card-id="<%= cube_card.id %>">
-              <%= render(MagicCardComponent.new(cube_card: cube_card, context: context)) %>
+            <div id="decklist_card_<%= cube_card.id %>" data-cube-card-id="<%= cube_card.id %>"<%= %( class="decklist__unowned").html_safe if unowned?(cube_card) %>>
+              <%= render(MagicCardComponent.new(cube_card: cube_card, context: context, link_url: link_url(cube_card))) %>
             </div>
           <% end %>
         </div>

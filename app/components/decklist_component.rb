@@ -14,8 +14,23 @@ class DecklistComponent < ViewComponent::Base
     @_context ||= MagicCardContext.for_view_only
   end
 
+  def layout
+    @_layout ||= Decklists::Layout.call(draft_participant:, user:)
+  end
+
   def zones
-    @_zones ||= Decklists::Layout.call(draft_participant:, user:)
+    layout.zones
+  end
+
+  # Unowned cards open the queue modal, which has the Remove from Queue button.
+  def link_url(cube_card)
+    return unless unowned?(cube_card)
+
+    helpers.new_queued_pick_path(cube_card_id: cube_card.id, draft_participant_id: draft_participant.id)
+  end
+
+  def unowned?(cube_card)
+    layout.unowned_ids.include?(cube_card.id)
   end
 
   def zone_title(zone)
