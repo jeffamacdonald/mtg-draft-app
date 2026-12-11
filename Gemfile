@@ -6,9 +6,6 @@ ruby "3.3.14"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.0"
 
-# json 3 breaks faraday_middleware 1.2.0 (JSON.parse arity); remove when faraday_middleware is replaced
-gem "json", "~> 2.9"
-
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 
@@ -56,8 +53,7 @@ gem "sassc-rails"
 # gem "image_processing", "~> 1.2"
 
 gem "devise"
-gem "faraday"
-gem "faraday_middleware"
+gem "faraday", "~> 2.0"
 gem "view_component"
 gem "pg_search"
 gem "sidekiq"
