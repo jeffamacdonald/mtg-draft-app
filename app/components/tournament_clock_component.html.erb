@@ -1,0 +1,8 @@
+<div id="<%= dom_id(tournament, :clock) %>">
+  <% if running? %>
+    <div class="text-center mb-3" data-controller="round-clock" data-round-clock-seconds-remaining-value="<%= seconds_remaining %>">
+      <h1 class="timer-display round-clock-display" data-round-clock-target="time"></h1>
+      <div class="round-clock-banner h2" data-round-clock-target="banner" hidden></div>
+    </div>
+  <% end %>
+</div>

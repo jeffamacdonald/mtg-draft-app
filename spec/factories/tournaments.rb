@@ -2,15 +2,16 @@
 #
 # Table name: tournaments
 #
-#  id           :uuid             not null, primary key
-#  championship :boolean          default(FALSE), not null
-#  cut_size     :integer
-#  kind         :string           not null
-#  status       :string           default("active"), not null
-#  swiss_rounds :integer
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  draft_id     :uuid             not null
+#  id                  :uuid             not null, primary key
+#  championship        :boolean          default(FALSE), not null
+#  cut_size            :integer
+#  kind                :string           not null
+#  round_clock_ends_at :datetime
+#  status              :string           default("active"), not null
+#  swiss_rounds        :integer
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  draft_id            :uuid             not null
 #
 # Indexes
 #

@@ -10,11 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
-  enable_extension "plpgsql"
   enable_extension "unaccent"
 
   create_table "active_storage_attachments", force: :cascade do |t|
@@ -45,7 +45,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "cards", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "cost"
     t.integer "cmc", null: false
@@ -68,7 +68,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["toughness"], name: "index_cards_on_toughness"
   end
 
-  create_table "cube_cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "cube_cards", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "cube_id"
     t.uuid "card_id"
     t.string "custom_set", null: false
@@ -84,7 +84,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["soft_delete"], name: "index_cube_cards_on_soft_delete"
   end
 
-  create_table "cubes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "cubes", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id"
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -106,7 +106,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["participant_pick_id"], name: "index_draft_images_on_participant_pick_id"
   end
 
-  create_table "draft_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "draft_participants", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_id"
     t.uuid "user_id"
     t.string "display_name", null: false
@@ -122,7 +122,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["user_id"], name: "index_draft_participants_on_user_id"
   end
 
-  create_table "drafts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "drafts", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "cube_id"
     t.uuid "user_id"
     t.string "name", null: false
@@ -144,7 +144,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["user_id"], name: "index_drafts_on_user_id"
   end
 
-  create_table "leagues", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "leagues", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -153,7 +153,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["name"], name: "index_leagues_on_name", unique: true
   end
 
-  create_table "participant_picks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "participant_picks", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_participant_id"
     t.uuid "cube_card_id"
     t.integer "pick_number", null: false
@@ -170,7 +170,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["round"], name: "index_participant_picks_on_round"
   end
 
-  create_table "queued_picks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "queued_picks", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_participant_id"
     t.uuid "cube_card_id"
     t.integer "priority_number", null: false
@@ -180,7 +180,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["draft_participant_id"], name: "index_queued_picks_on_draft_participant_id"
   end
 
-  create_table "surrogate_draft_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "surrogate_draft_participants", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_participant_id"
     t.uuid "surrogate_participant_id"
     t.datetime "created_at", null: false
@@ -189,7 +189,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["surrogate_participant_id"], name: "index_surrogate_draft_participants_on_surrogate_participant_id"
   end
 
-  create_table "tournament_matches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "tournament_matches", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "tournament_round_id", null: false
     t.uuid "player1_id", null: false
     t.uuid "player2_id"
@@ -205,7 +205,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["tournament_round_id"], name: "index_tournament_matches_on_tournament_round_id"
   end
 
-  create_table "tournament_players", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "tournament_players", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "tournament_id", null: false
     t.uuid "draft_participant_id", null: false
     t.boolean "dropped", default: false, null: false
@@ -219,7 +219,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["tournament_id"], name: "index_tournament_players_on_tournament_id"
   end
 
-  create_table "tournament_rounds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "tournament_rounds", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "tournament_id", null: false
     t.integer "number", null: false
     t.string "stage", null: false
@@ -229,7 +229,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["tournament_id"], name: "index_tournament_rounds_on_tournament_id"
   end
 
-  create_table "tournaments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "tournaments", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_id", null: false
     t.string "kind", null: false
     t.string "status", default: "active", null: false
@@ -238,11 +238,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "championship", default: false, null: false
+    t.datetime "round_clock_ends_at"
     t.index ["draft_id"], name: "index_tournaments_on_draft_id", unique: true
     t.index ["status"], name: "index_tournaments_on_status"
   end
 
-  create_table "transfer_portal_transaction_offerings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "transfer_portal_transaction_offerings", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "transfer_portal_transaction_id", null: false
     t.uuid "sender_id", null: false
     t.uuid "receiver_id", null: false
@@ -255,7 +256,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["transfer_portal_transaction_id"], name: "idx_on_transfer_portal_transaction_id_03d80ed631"
   end
 
-  create_table "transfer_portal_transactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "transfer_portal_transactions", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "draft_id", null: false
     t.uuid "offerer_id", null: false
     t.string "status", default: "pending", null: false
@@ -266,7 +267,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130100) do
     t.index ["offerer_id"], name: "index_transfer_portal_transactions_on_offerer_id"
   end
 
-  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "users", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "username"

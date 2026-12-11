@@ -57,3 +57,6 @@ application.register("card-preview", CardPreviewController)
 
 import TournamentSwapsController from "./tournament_swaps_controller"
 application.register("tournament-swaps", TournamentSwapsController)
+
+import RoundClockController from "./round_clock_controller"
+application.register("round-clock", RoundClockController)

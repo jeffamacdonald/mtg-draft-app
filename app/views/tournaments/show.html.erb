@@ -1,9 +1,21 @@
 <% current_round = @rounds.last %>
+<%= turbo_stream_from @tournament %>
+<%= render(TournamentClockComponent.new(tournament: @tournament)) %>
 <%= render(TitleCardComponent.new(title: "#{@tournament.draft.name} Tournament")) %>
 <p class="text-center">
   <%= @tournament.kind.humanize %> &middot; <%= @tournament.completed? ? "Completed" : "In progress" %>
   &middot; <%= link_to "Back to draft", draft_path(@tournament.draft) %>
 </p>
+
+<% if @participant && @tournament.active? %>
+  <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+    <%= form_with url: tournament_clock_path(@tournament), class: "d-flex align-items-center gap-2" do |form| %>
+      <%= form.number_field :minutes, value: 50, min: 1, max: TournamentClocksController::MAX_MINUTES, class: "form-control", style: "width: 6rem", "aria-label": "Round length in minutes" %>
+      <%= form.submit "Start round clock", class: "btn btn-primary" %>
+    <% end %>
+    <%= button_to "Stop clock", tournament_clock_path(@tournament), method: :delete, class: "btn btn-secondary" %>
+  </div>
+<% end %>
 
 <%# The current round is the results form; a finished tournament lists every round below instead %>
 <% if @tournament.active? %>
