@@ -27,14 +27,14 @@ export default class extends Controller {
     document.querySelectorAll("[data-zone-count]").forEach((el) => {
       const zone = el.dataset.zoneCount
       el.textContent = document.querySelectorAll(
-        `[data-decklist-column-zone-value="${zone}"] [data-cube-card-id]`
+        `[data-decklist-column-zone-value="${zone}"] [data-card-key]`
       ).length
     })
   }
 
   async save() {
     this.updateCounts()
-    const ids = Array.from(this.element.querySelectorAll("[data-cube-card-id]")).map((el) => el.dataset.cubeCardId)
+    const ids = Array.from(this.element.querySelectorAll("[data-card-key]")).map((el) => el.dataset.cardKey)
 
     const response = await fetch(this.urlValue, {
       method: "PATCH",
@@ -42,7 +42,7 @@ export default class extends Controller {
         "Content-Type": "application/json",
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
       },
-      body: JSON.stringify({ zone: this.zoneValue, column: this.columnValue, cube_card_ids: ids }),
+      body: JSON.stringify({ zone: this.zoneValue, column: this.columnValue, items: ids }),
     })
 
     if (!response.ok) console.error("Failed to save decklist column")

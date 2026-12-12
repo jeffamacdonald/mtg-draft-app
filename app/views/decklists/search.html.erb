@@ -1,0 +1,19 @@
+<%= turbo_frame_tag "decklist_search_results" do %>
+  <% own_list = @draft_participant.user_id == current_user.id %>
+  <ul class="list-unstyled mb-0 pt-1">
+    <% @results.basic_lands.each do |name| %>
+      <li class="d-flex justify-content-between align-items-center py-1">
+        <span><%= name %> <span class="small">(basic land)</span></span>
+        <%= button_to "Add to decklist", draft_participant_decklist_entries_path(@draft_participant), params: { basic_land: name },
+              class: "btn btn-sm btn-secondary", form: { data: { turbo_frame: "_top" } } %>
+      </li>
+    <% end %>
+    <% @results.cube_cards.each do |cube_card| %>
+      <li id="search_result_<%= cube_card.id %>" class="d-flex justify-content-between align-items-center py-1">
+        <span><%= cube_card.card.name %></span>
+        <%= button_to (own_list ? "Add to queue (end)" : "Add to decklist"), draft_participant_decklist_entries_path(@draft_participant),
+              params: { cube_card_id: cube_card.id }, class: "btn btn-sm btn-secondary", form: { data: { turbo_frame: "_top" } } %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -15,7 +15,7 @@ RSpec.describe DecklistsController, type: :request do
       ids = cube_cards.map(&:id).reverse
 
       expect {
-        patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 2, cube_card_ids: ids }, as: :json
+        patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 2, items: ids.map(&:to_s) }, as: :json
       }.to change(Decklist, :count).by(1)
 
       expect(response).to be_successful
@@ -27,7 +27,7 @@ RSpec.describe DecklistsController, type: :request do
     it "ignores cards outside the pool" do
       other = create(:cube_card)
 
-      patch draft_participant_decklist_path(draft_participant), params: { zone: "side", column: 0, cube_card_ids: [ other.id ] }, as: :json
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "side", column: 0, items: [ other.id ] }, as: :json
 
       expect(DecklistEntry.count).to eq(0)
     end
@@ -93,13 +93,67 @@ RSpec.describe DecklistsController, type: :request do
     it "lets only the owner place them" do
       sign_out user
       sign_in owner
-      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, cube_card_ids: [ queued_card.id ] }, as: :json
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, items: [ queued_card.id ] }, as: :json
       expect(DecklistEntry.count).to eq(1)
 
       sign_out owner
       sign_in user
-      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, cube_card_ids: [ queued_card.id ] }, as: :json
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 0, items: [ queued_card.id ] }, as: :json
       expect(DecklistEntry.count).to eq(1)
+    end
+  end
+
+  describe "GET #search" do
+    let(:draft) { draft_participant.draft }
+    let!(:match) { create(:cube_card, cube: draft.cube, card: create(:card, name: "Lightning Bolt")) }
+    let!(:picked) { create(:cube_card, cube: draft.cube, card: create(:card, name: "Lightning Helix")) }
+
+    before { create(:participant_pick, draft_participant: create(:draft_participant, draft:), cube_card: picked) }
+
+    it "lists unpicked cube cards and basic lands matching the query" do
+      get search_draft_participant_decklist_path(draft_participant), params: { q: "li" }
+
+      expect(response.body).to include("Lightning Bolt")
+      expect(response.body).not_to include("Lightning Helix")
+    end
+
+    it "offers basic lands" do
+      get search_draft_participant_decklist_path(draft_participant), params: { q: "for" }
+
+      expect(response.body).to include("Forest")
+    end
+
+    it "returns nothing for a short query or a completed draft" do
+      get search_draft_participant_decklist_path(draft_participant), params: { q: "l" }
+      expect(response.body).not_to include("Lightning Bolt")
+
+      draft.update!(status: DraftStatus.completed)
+      get search_draft_participant_decklist_path(draft_participant), params: { q: "li" }
+      expect(response.body).not_to include("Lightning Bolt")
+    end
+  end
+
+  describe "added cards in the layout" do
+    it "shows an added card as unowned and basic lands as plain entries" do
+      added = create(:cube_card, cube: draft_participant.draft.cube)
+      decklist = Decklist.create!(draft_participant:, user:)
+      decklist.entries.create!(cube_card: added, source: "added", zone: "main", column: 1, position: 0)
+      decklist.entries.create!(card: create(:card, name: "Island"), source: "added", zone: "main", column: 0, position: 0)
+
+      layout = Decklists::Layout.call(draft_participant:, user:)
+
+      expect(layout.zones["main"][1]).to eq([ added ])
+      expect(layout.zones["main"][0].map(&:name)).to eq([ "Island" ])
+      expect(layout.unowned_ids).to eq(Set[added.id])
+    end
+
+    it "lets a basic land be sorted by its entry key" do
+      decklist = Decklist.create!(draft_participant:, user:)
+      entry = decklist.entries.create!(card: create(:card, name: "Island"), source: "added", zone: "side", column: 0, position: 0)
+
+      patch draft_participant_decklist_path(draft_participant), params: { zone: "main", column: 3, items: [ "entry:#{entry.id}" ] }, as: :json
+
+      expect(entry.reload.attributes.values_at("zone", "column")).to eq([ "main", 3 ])
     end
   end
 end

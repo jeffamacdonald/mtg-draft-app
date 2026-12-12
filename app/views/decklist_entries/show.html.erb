@@ -1,0 +1,19 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <%= render(ButtonComponent.new(classes: "btn-x ms-auto", variation: :secondary, data: { controller: "modal", action: "modal#close"})) { "X" } %>
+        <% card = @entry.cube_card&.card || @entry.card %>
+        <div class="text-center"><%= card.name %></div>
+        <div class="pt-3 row justify-content-center">
+          <%= image_tag(@entry.cube_card&.image_url || @entry.image_url, class: "cube_card__img__static") %>
+        </div>
+        <%= form_with(url: draft_participant_decklist_entry_path(@draft_participant, @entry), method: :delete) do %>
+          <div class="row justify-content-center">
+            <%= render(ButtonComponent.new(variation: :danger, classes: "mb-2 mt-2 col-4")) { "Remove from Decklist" } %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
