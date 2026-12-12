@@ -3,7 +3,7 @@
     <%= f.search_field :q, placeholder: "Add a card…", autocomplete: "off", class: "form-control",
           data: { action: "input->auto-submit#submit" } %>
   <% end %>
-  <% if own_list? %>
+  <% if queue_notice? %>
     <div class="small pt-1">Cards you add to your own list are added to the end of your queue.</div>
   <% end %>
   <%= helpers.turbo_frame_tag "decklist_search_results" %>

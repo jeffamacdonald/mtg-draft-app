@@ -2,7 +2,7 @@
 
 module Decklists
   # Cards that can be added to a decklist: cube cards nobody has picked (and not already on the
-  # user's list as unowned) matching the query, plus basic lands. Needs at least 2 characters.
+  # user's list as unowned) matching the query, plus basic lands. Only basic lands once the draft is complete. Needs at least 2 characters.
   class SearchCards
     MIN_LENGTH = 2
     LIMIT = 10
@@ -19,9 +19,9 @@ module Decklists
     end
 
     def call
-      return Result.new([], []) if query.length < MIN_LENGTH || draft.completed?
+      return Result.new([], []) if query.length < MIN_LENGTH
 
-      Result.new(cube_cards, AddCard::BASIC_LANDS.select { |name| name.downcase.include?(query.downcase) })
+      Result.new(draft.completed? ? [] : cube_cards, AddCard::BASIC_LANDS.select { |name| name.downcase.include?(query.downcase) })
     end
 
     private

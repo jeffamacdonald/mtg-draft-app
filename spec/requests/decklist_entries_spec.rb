@@ -18,7 +18,7 @@ RSpec.describe DecklistEntriesController, type: :request do
       expect(response.body).to include(%(<turbo-stream action="remove" target="search_result_#{cube_card.id}">))
     end
 
-    it "is forbidden once the draft is complete" do
+    it "is forbidden for a cube card once the draft is complete" do
       draft.update!(status: DraftStatus.completed)
 
       post draft_participant_decklist_entries_path(draft_participant), params: { cube_card_id: cube_card.id }, as: :turbo_stream
