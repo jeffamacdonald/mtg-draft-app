@@ -3,6 +3,17 @@ import { Controller } from "@hotwired/stimulus";
 const LONG_PRESS_MS = 400;
 const OFFSET = 16;
 
+// Only one preview is ever showing. A missed mouseleave (fast movement, a modal opening over the
+// card) would otherwise strand it, so any mouse movement off the owning element also hides it.
+let active = null;
+document.addEventListener(
+  "mousemove",
+  (event) => {
+    if (active && !active.element.contains(event.target)) active.hide();
+  },
+  true
+);
+
 // Shows the card image in a floating preview on mouse hover (desktop)
 // or long press (touch).
 export default class extends Controller {
@@ -63,8 +74,10 @@ export default class extends Controller {
   }
 
   show({ clientX, clientY }) {
+    if (active && active !== this) active.hide();
     if (this.preview) return;
 
+    active = this;
     this.preview = document.createElement("img");
     this.preview.src = this.srcValue;
     this.preview.style.cssText =
@@ -90,5 +103,6 @@ export default class extends Controller {
     clearTimeout(this.timer);
     this.preview?.remove();
     this.preview = null;
+    if (active === this) active = null;
   }
 }
