@@ -9,12 +9,9 @@ class DecklistSearchComponent < ViewComponent::Base
     @user = user
   end
 
-  def render?
-    !draft_participant.draft.completed?
-  end
-
-  def own_list?
-    draft_participant.user_id == user.id
+  # Cube cards on your own list go to your queue, which only exists while drafting
+  def queue_notice?
+    draft_participant.user_id == user.id && !draft_participant.draft.completed?
   end
 
   def search_url

@@ -123,11 +123,18 @@ RSpec.describe DecklistsController, type: :request do
       expect(response.body).to include("Forest")
     end
 
-    it "returns nothing for a short query or a completed draft" do
+    it "returns nothing for a short query" do
       get search_draft_participant_decklist_path(draft_participant), params: { q: "l" }
-      expect(response.body).not_to include("Lightning Bolt")
 
+      expect(response.body).not_to include("Lightning Bolt")
+    end
+
+    it "only offers basic lands once the draft is complete" do
       draft.update!(status: DraftStatus.completed)
+
+      get search_draft_participant_decklist_path(draft_participant), params: { q: "for" }
+      expect(response.body).to include("Forest")
+
       get search_draft_participant_decklist_path(draft_participant), params: { q: "li" }
       expect(response.body).not_to include("Lightning Bolt")
     end

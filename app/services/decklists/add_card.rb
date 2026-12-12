@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Decklists
-  # Adds an unpicked cube card or a basic land to a decklist. On the participant's own list a
+  # Adds an unpicked cube card or a basic land to a decklist. Once the draft is complete only
+  # basic lands can be added. On the participant's own list a
   # cube card goes to the end of their queue; otherwise it becomes an "added" entry.
   class AddCard
     BASIC_LANDS = %w[Plains Island Swamp Mountain Forest].freeze
@@ -20,7 +21,7 @@ module Decklists
     end
 
     def call
-      raise NotAllowed, "The draft is complete" if draft.completed?
+      raise NotAllowed, "Only basic lands can be added after the draft" if draft.completed? && basic_land.blank?
 
       basic_land.present? ? add_basic_land : add_cube_card
     end

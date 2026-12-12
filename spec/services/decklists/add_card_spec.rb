@@ -74,10 +74,19 @@ RSpec.describe Decklists::AddCard do
     end
   end
 
-  it "refuses anything once the draft is complete" do
-    draft.update!(status: DraftStatus.completed)
+  context "once the draft is complete" do
+    before do
+      create(:card, name: "Forest", color_identity: [ "L" ], default_set: "leb")
+      draft.update!(status: DraftStatus.completed)
+    end
 
-    expect { described_class.call(decklist: decklist_for(owner), basic_land: "Forest") }
-      .to raise_error(described_class::NotAllowed)
+    it "refuses a cube card" do
+      expect { described_class.call(decklist: decklist_for(owner), cube_card_id: cube_card.id) }
+        .to raise_error(described_class::NotAllowed)
+    end
+
+    it "still allows a basic land" do
+      expect { described_class.call(decklist: decklist_for(owner), basic_land: "Forest") }.to change(DecklistEntry, :count).by(1)
+    end
   end
 end
