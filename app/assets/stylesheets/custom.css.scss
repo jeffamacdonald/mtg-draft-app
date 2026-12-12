@@ -38,7 +38,7 @@
 // Decklist cards stack like a solitaire tableau. Card height is ~1.39x its width and a
 // percentage margin is relative to the column width, so -111% leaves ~20% of each card showing.
 // The hovered card (z-index 2 above) comes to the front to show in full.
-.decklist [data-cube-card-id]:not(:first-child) {
+.decklist [data-card-key]:not(:first-child) {
   margin-top: -111%;
 }
 

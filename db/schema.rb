@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -96,12 +96,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
 
   create_table "decklist_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "decklist_id", null: false
-    t.uuid "cube_card_id", null: false
+    t.uuid "cube_card_id"
     t.string "zone", null: false
     t.integer "column", default: 0, null: false
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "card_id"
+    t.string "source", default: "placed", null: false
+    t.index ["card_id"], name: "index_decklist_entries_on_card_id"
     t.index ["cube_card_id"], name: "index_decklist_entries_on_cube_card_id"
     t.index ["decklist_id", "cube_card_id"], name: "index_decklist_entries_on_decklist_id_and_cube_card_id", unique: true
     t.index ["decklist_id"], name: "index_decklist_entries_on_decklist_id"
@@ -315,6 +318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   add_foreign_key "cube_cards", "cards"
   add_foreign_key "cube_cards", "cubes"
   add_foreign_key "cubes", "users"
+  add_foreign_key "decklist_entries", "cards"
   add_foreign_key "decklist_entries", "cube_cards"
   add_foreign_key "decklist_entries", "decklists"
   add_foreign_key "decklists", "draft_participants"

@@ -1,0 +1,10 @@
+<div class="px-2 pb-2">
+  <%= form_with url: search_url, method: :get, data: { controller: "auto-submit", turbo_frame: "decklist_search_results" } do |f| %>
+    <%= f.search_field :q, placeholder: "Add a card…", autocomplete: "off", class: "form-control",
+          data: { action: "input->auto-submit#submit" } %>
+  <% end %>
+  <% if own_list? %>
+    <div class="small pt-1">Cards you add to your own list are added to the end of your queue.</div>
+  <% end %>
+  <%= helpers.turbo_frame_tag "decklist_search_results" %>
+</div>

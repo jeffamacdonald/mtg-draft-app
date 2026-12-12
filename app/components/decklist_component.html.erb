@@ -1,3 +1,4 @@
+<div id="decklist">
 <%= render(DisplayCardComponent.new(width: :xxl, classes: "decklist")) do %>
   <div class="card-header fw-bold"><%= draft_participant.display_name %>'s Card Pool</div>
   <% zones.each do |zone, columns| %>
@@ -10,9 +11,9 @@
              data-decklist-column-url-value="<%= update_url %>"
              data-decklist-column-zone-value="<%= zone %>"
              data-decklist-column-column-value="<%= index %>">
-          <% cube_cards.each do |cube_card| %>
-            <div id="decklist_card_<%= cube_card.id %>" data-cube-card-id="<%= cube_card.id %>"<%= %( class="decklist__unowned").html_safe if unowned?(cube_card) %>>
-              <%= render(MagicCardComponent.new(cube_card: cube_card, context: context, link_url: link_url(cube_card))) %>
+          <% cube_cards.each do |item| %>
+            <div id="decklist_card_<%= card_key(item).to_s.tr(":", "_") %>" data-card-key="<%= card_key(item) %>"<%= %( class="decklist__unowned").html_safe if unowned?(item) %>>
+              <%= render(MagicCardComponent.new(cube_card: item, context: context, link_url: link_url(item))) %>
             </div>
           <% end %>
         </div>
@@ -20,3 +21,4 @@
     </div>
   <% end %>
 <% end %>
+</div>

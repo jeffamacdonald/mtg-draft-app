@@ -7,9 +7,14 @@ class DecklistsController < ApplicationController
       decklist:,
       zone: params[:zone].to_s,
       column: params[:column].to_i,
-      cube_card_ids: Array(params[:cube_card_ids]).map(&:to_s)
+      items: Array(params[:items]).map(&:to_s)
     )
 
     head :ok
+  end
+
+  def search
+    @draft_participant = DraftParticipant.find(params[:draft_participant_id])
+    @results = Decklists::SearchCards.call(draft_participant: @draft_participant, user: current_user, query: params[:q])
   end
 end
