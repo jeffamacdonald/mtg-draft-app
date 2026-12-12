@@ -3,6 +3,7 @@
 module Decklists
   # Cube cards on a user's decklist that the participant doesn't own and nobody has picked:
   # the participant's queue (private, so only for their own user) and cards the user added.
+  # There are none once the draft is complete.
   class UnownedCards
     def self.call(draft_participant:, user:)
       new(draft_participant:, user:).call
@@ -14,6 +15,8 @@ module Decklists
     end
 
     def call
+      return CubeCard.none if draft_participant.draft.completed?
+
       picked_ids = ParticipantPick.where(draft_id: draft_participant.draft_id).where.not(cube_card_id: nil).select(:cube_card_id)
       CubeCard.where(id: queued_ids).or(CubeCard.where(id: added_ids)).where.not(id: picked_ids)
     end
