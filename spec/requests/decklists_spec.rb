@@ -90,6 +90,21 @@ RSpec.describe DecklistsController, type: :request do
       expect(layout.unowned_ids).to be_empty
     end
 
+    it "drops queued and added cards, but keeps basic lands, once the draft is complete" do
+      added = create(:cube_card, cube: draft_participant.draft.cube)
+      other_list = Decklist.create!(draft_participant:, user:)
+      other_list.entries.create!(cube_card: added, source: "added", zone: "side", column: 0, position: 0)
+      other_list.entries.create!(card: create(:card, name: "Island"), source: "added", zone: "main", column: 0, position: 0)
+      draft_participant.draft.update!(status: DraftStatus.completed)
+
+      owner_layout = Decklists::Layout.call(draft_participant:, user: owner)
+      user_layout = Decklists::Layout.call(draft_participant:, user:)
+
+      expect(owner_layout.zones.values.flatten(2)).not_to include(queued_card)
+      expect(user_layout.zones.values.flatten(2)).not_to include(added)
+      expect(user_layout.zones["main"][0].map(&:name)).to eq([ "Island" ])
+    end
+
     it "lets only the owner place them" do
       sign_out user
       sign_in owner
