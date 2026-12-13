@@ -178,4 +178,23 @@ RSpec.describe DecklistsController, type: :request do
       expect(entry.reload.attributes.values_at("zone", "column")).to eq([ "main", 3 ])
     end
   end
+
+  describe "GET #metrics" do
+    let(:draft) { draft_participant.draft }
+
+    it "measures the pool by default" do
+      get metrics_draft_participant_decklist_path(draft_participant)
+
+      expect(response.body).to include("2 cards")
+    end
+
+    it "measures the user's own main deck" do
+      decklist = Decklist.create!(draft_participant:, user:)
+      decklist.entries.create!(cube_card: cube_cards.first, zone: "main", column: 0, position: 0)
+
+      get metrics_draft_participant_decklist_path(draft_participant, scope: "main")
+
+      expect(response.body).to include("1 cards")
+    end
+  end
 end
