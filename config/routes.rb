@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     resources :transfer_portal_transactions, only: [:new]
     resource :decklist, only: [:update] do
       get :search
+      get :metrics
     end
     resources :decklist_entries, only: [:show, :create, :destroy]
     resource :deck_submission, only: [:create]

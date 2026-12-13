@@ -7,6 +7,10 @@
 <div class="pt-2">
   <%= render(DeckSubmissionComponent.new(draft_participant: @draft_participant, user: current_user)) %>
   <%= render(DeckSubmissionListComponent.new(draft_participant: @draft_participant, user: current_user)) %>
+  <details class="px-2 pb-2">
+    <summary class="fw-bold">Stats</summary>
+    <%= turbo_frame_tag "decklist_metrics", src: metrics_draft_participant_decklist_path(@draft_participant, scope: "pool"), loading: :lazy %>
+  </details>
   <%= render(DecklistSearchComponent.new(draft_participant: @draft_participant, user: current_user)) %>
   <%= render(DecklistComponent.new(draft_participant: @draft_participant, user: current_user)) %>
 </div>

@@ -1,0 +1,3 @@
+<%= turbo_frame_tag "decklist_metrics" do %>
+  <%= render(DecklistMetricsComponent.new(metrics: @metrics, scope: @scope, draft_participant: @draft_participant)) %>
+<% end %>

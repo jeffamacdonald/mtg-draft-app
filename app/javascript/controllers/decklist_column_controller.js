@@ -1,6 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 import Sortable from "sortablejs"
 
+// Reloads the stats panel once the decklist settles, but only if it has been opened
+let metricsTimer = null
+function refreshMetrics() {
+  clearTimeout(metricsTimer)
+  metricsTimer = setTimeout(() => {
+    const frame = document.getElementById("decklist_metrics")
+    if (frame?.complete) frame.reload()
+  }, 200)
+}
+
 // One decklist column. Cards can be dragged between all columns; every column whose
 // contents change saves its full ordered list.
 export default class extends Controller {
@@ -18,6 +28,7 @@ export default class extends Controller {
     this.observer.observe(this.element, { childList: true })
     // Adding or removing a card re-renders the whole decklist, so recount when columns connect
     this.updateCounts()
+    refreshMetrics()
   }
 
   disconnect() {
@@ -55,5 +66,6 @@ export default class extends Controller {
     })
 
     if (!response.ok) console.error("Failed to save decklist column")
+    refreshMetrics()
   }
 }

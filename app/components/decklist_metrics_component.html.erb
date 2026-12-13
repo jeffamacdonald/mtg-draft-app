@@ -1,0 +1,46 @@
+<div class="px-2 pb-2">
+  <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Cards to measure">
+    <% SCOPES.each do |key, label| %>
+      <%= link_to label, scope_url(key), class: "btn btn-sm #{key == scope ? 'btn-warning' : 'btn-secondary'}" %>
+    <% end %>
+  </div>
+  <div class="small mb-2">
+    <%= metrics.total %> cards &middot; <%= metrics.lands %> lands &middot;
+    average cmc <%= metrics.average_cmc || "n/a" %> (lands not counted)
+  </div>
+
+  <div class="d-flex flex-wrap gap-4">
+    <div>
+      <div class="fw-bold small">Curve</div>
+      <div class="d-flex align-items-end gap-1" style="height: <%= CURVE_HEIGHT + 20 %>px;">
+        <% metrics.curve.each_with_index do |column, index| %>
+          <div class="d-flex flex-column justify-content-end align-items-center" style="width: 2rem;">
+            <span class="small"><%= column[:creature] + column[:other] %></span>
+            <div style="width: 100%; height: <%= curve_height(column[:other]) %>px; background: #6c757d;" title="<%= column[:other] %> non-creature"></div>
+            <div style="width: 100%; height: <%= curve_height(column[:creature]) %>px; background: #c9a227;" title="<%= column[:creature] %> creature"></div>
+          </div>
+        <% end %>
+      </div>
+      <div class="d-flex gap-1">
+        <% curve_labels.each do |label| %><div class="small text-center" style="width: 2rem;"><%= label %></div><% end %>
+      </div>
+      <div class="small pt-1">
+        <span style="color: #c9a227;">&#9632;</span> creature
+        <span style="color: #6c757d;">&#9632;</span> other
+      </div>
+    </div>
+
+    <% [ [ "Cards by color", metrics.colors ], [ "Mana symbols", metrics.pips ], [ "Card types", metrics.types ] ].each do |title, counts| %>
+      <div style="min-width: 12rem;">
+        <div class="fw-bold small"><%= title %></div>
+        <% counts.each do |key, count| %>
+          <div class="d-flex align-items-center gap-1 small">
+            <span style="width: 5.5rem;"><%= color_label(key) %></span>
+            <div style="flex: 1;"><div style="width: <%= percent(count, counts) %>%; height: 0.7rem; background: <%= bar_color(key) %>; border: 1px solid #0006;"></div></div>
+            <span style="width: 1.5rem; text-align: right;"><%= count %></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
