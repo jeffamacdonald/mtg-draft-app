@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Decklists
-  # Adds an unpicked cube card or a basic land to a decklist. Once the draft is complete only
-  # basic lands can be added. On the participant's own list a
-  # cube card goes to the end of their queue; otherwise it becomes an "added" entry.
+  # Adds an unpicked cube card or a basic land to the main deck of a decklist. Once the draft
+  # is complete only basic lands can be added. On the participant's own list a cube card also
+  # goes to the end of their queue; otherwise it becomes an "added" entry.
   class AddCard
     BASIC_LANDS = %w[Plains Island Swamp Mountain Forest].freeze
     BASIC_LAND_SET = "leb" # Limited Edition Beta
@@ -43,11 +43,20 @@ module Decklists
 
       if own_list?
         queue(cube_card)
+        place_in_main(cube_card, source: "placed")
       else
-        entry = decklist.entries.find_or_initialize_by(cube_card:)
-        entry.assign_attributes(zone: "side", column: [ cube_card.custom_cmc.to_i, 7 ].min, position: next_position("side", 0)) if entry.new_record? || entry.source == "placed"
-        entry.update!(source: "added")
+        place_in_main(cube_card, source: "added")
       end
+    end
+
+    # Cube cards go in the main deck column for their cmc (7+ share the last)
+    def place_in_main(cube_card, source:)
+      entry = decklist.entries.find_or_initialize_by(cube_card:)
+      if entry.new_record? || entry.source == "placed"
+        column = [ cube_card.custom_cmc.to_i, 7 ].min
+        entry.assign_attributes(zone: "main", column:, position: next_position("main", column))
+      end
+      entry.update!(source:)
     end
 
     def queue(cube_card)
@@ -62,7 +71,7 @@ module Decklists
       card = Card.find_or_initialize_by(name: basic_land)
       # Only decklist entries show a basic land's default image, so it can be switched to Beta
       card.update!(Clients::Scryfall.new.get_card(basic_land, BASIC_LAND_SET).card_attributes) unless card.default_set == BASIC_LAND_SET
-      decklist.entries.create!(card:, source: "added", zone: "side", column: 0, position: next_position("side", 0))
+      decklist.entries.create!(card:, source: "added", zone: "main", column: 0, position: next_position("main", 0))
     end
 
     def next_position(zone, column)

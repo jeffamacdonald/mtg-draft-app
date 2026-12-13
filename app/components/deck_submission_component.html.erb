@@ -1,0 +1,12 @@
+<div class="d-flex justify-content-center align-items-center pb-2">
+  <% if locked? %>
+    <span>Decklist submitted. Submissions are locked now that the tournament has been created.</span>
+  <% else %>
+    <%= helpers.button_to label, submit_url, method: :post, disabled: !enough_cards?,
+          class: "btn btn-primary mx-2", data: { submit_main_min: min_main_cards },
+          form: { data: { turbo_confirm: confirmation } } %>
+    <% unless submission %>
+      <span class="small">Needs at least <%= min_main_cards %> cards in your main deck</span>
+    <% end %>
+  <% end %>
+</div>

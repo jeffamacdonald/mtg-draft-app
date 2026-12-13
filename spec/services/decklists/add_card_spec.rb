@@ -18,16 +18,16 @@ RSpec.describe Decklists::AddCard do
         .to change { draft_participant.queued_picks.count }.by(1)
 
       expect(draft_participant.queued_picks.find_by(cube_card:).priority_number).to eq(2)
-      expect(DecklistEntry.count).to eq(0)
+      expect(DecklistEntry.sole).to have_attributes(cube_card:, source: "placed", zone: "main")
     end
 
-    it "adds an entry in the sideboard cmc column on someone else's list" do
+    it "adds an entry in the main deck cmc column on someone else's list" do
       decklist = decklist_for(create(:user))
 
       expect { described_class.call(decklist:, cube_card_id: cube_card.id) }.not_to change(QueuedPick, :count)
 
       entry = decklist.entries.sole
-      expect([ entry.cube_card, entry.source, entry.zone, entry.column ]).to eq([ cube_card, "added", "side", cube_card.custom_cmc.clamp(0, 7) ])
+      expect([ entry.cube_card, entry.source, entry.zone, entry.column ]).to eq([ cube_card, "added", "main", cube_card.custom_cmc.clamp(0, 7) ])
     end
 
     it "refuses a card that has been picked" do
@@ -52,6 +52,7 @@ RSpec.describe Decklists::AddCard do
       2.times { described_class.call(decklist:, basic_land: "Forest") }
 
       expect(decklist.entries.map(&:name)).to eq(%w[Forest Forest])
+      expect(decklist.entries.map(&:zone).uniq).to eq([ "main" ])
       expect(QueuedPick.count).to eq(0)
     end
 
