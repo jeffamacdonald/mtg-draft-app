@@ -25,8 +25,8 @@ class MagicCardContext
     new(cube: nil, draft:, draft_participant: nil, text_only:, image_size:, picked_cube_card_ids: Set[cube_card.id])
   end
 
-  def self.for_view_only
-    new(cube: nil, draft: nil, draft_participant: nil, text_only: nil, image_size: nil)
+  def self.for_view_only(text_only: nil)
+    new(cube: nil, draft: nil, draft_participant: nil, text_only:, image_size: nil)
   end
 
   attr_reader :active_participant, :picked_cube_card_ids

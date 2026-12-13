@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -92,6 +92,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.boolean "soft_delete", default: false, null: false
     t.index ["name"], name: "index_cubes_on_name"
     t.index ["user_id"], name: "index_cubes_on_user_id"
+  end
+
+  create_table "deck_submission_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "deck_submission_id", null: false
+    t.uuid "cube_card_id"
+    t.uuid "card_id"
+    t.string "zone", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id"], name: "index_deck_submission_entries_on_card_id"
+    t.index ["cube_card_id"], name: "index_deck_submission_entries_on_cube_card_id"
+    t.index ["deck_submission_id"], name: "index_deck_submission_entries_on_deck_submission_id"
+  end
+
+  create_table "deck_submissions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "draft_participant_id", null: false
+    t.uuid "submitted_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_participant_id"], name: "index_deck_submissions_on_draft_participant_id", unique: true
+    t.index ["submitted_by_id"], name: "index_deck_submissions_on_submitted_by_id"
   end
 
   create_table "decklist_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -318,6 +340,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   add_foreign_key "cube_cards", "cards"
   add_foreign_key "cube_cards", "cubes"
   add_foreign_key "cubes", "users"
+  add_foreign_key "deck_submission_entries", "cards"
+  add_foreign_key "deck_submission_entries", "cube_cards"
+  add_foreign_key "deck_submission_entries", "deck_submissions"
+  add_foreign_key "deck_submissions", "draft_participants"
+  add_foreign_key "deck_submissions", "users", column: "submitted_by_id"
   add_foreign_key "decklist_entries", "cards"
   add_foreign_key "decklist_entries", "cube_cards"
   add_foreign_key "decklist_entries", "decklists"

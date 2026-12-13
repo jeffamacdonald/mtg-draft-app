@@ -16,6 +16,8 @@ export default class extends Controller {
     // Keeps the counts right when a card is removed from the page (e.g. taken out of the queue).
     this.observer = new MutationObserver(() => this.updateCounts())
     this.observer.observe(this.element, { childList: true })
+    // Adding or removing a card re-renders the whole decklist, so recount when columns connect
+    this.updateCounts()
   }
 
   disconnect() {
@@ -30,6 +32,13 @@ export default class extends Controller {
         `[data-decklist-column-zone-value="${zone}"] [data-card-key]`
       ).length
     })
+
+    // The submit button (completed drafts) needs enough cards in the main deck
+    const submit = document.querySelector("[data-submit-main-min]")
+    if (submit) {
+      const main = document.querySelector('[data-zone-count="main"]')
+      submit.disabled = Number(main.textContent) < Number(submit.dataset.submitMainMin)
+    }
   }
 
   async save() {

@@ -1,0 +1,16 @@
+<%= render(DisplayCardComponent.new(width: :xxl, classes: "mb-2")) do %>
+  <div class="card-header fw-bold">Submitted Decklist (<%= main_entries.size %>)</div>
+  <div class="d-flex flex-row justify-content-start px-2 pb-2">
+    <% columns.each_with_index do |entries, index| %>
+      <div class="px-1" style="flex: 1 1 0; min-width: 0;">
+        <div class="fw-bold small"><%= column_title(index) %></div>
+        <% entries.each do |entry, copies| %>
+          <div class="d-flex">
+            <%= render(MagicCardComponent.new(cube_card: entry, context: context, link_url: link_url(entry))) %>
+            <% if copies > 1 %><span class="ms-1">×<%= copies %></span><% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

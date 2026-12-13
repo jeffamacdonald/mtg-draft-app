@@ -5,6 +5,8 @@
   </div>
 </div>
 <div class="pt-2">
+  <%= render(DeckSubmissionComponent.new(draft_participant: @draft_participant, user: current_user)) %>
+  <%= render(DeckSubmissionListComponent.new(draft_participant: @draft_participant, user: current_user)) %>
   <%= render(DecklistSearchComponent.new(draft_participant: @draft_participant, user: current_user)) %>
   <%= render(DecklistComponent.new(draft_participant: @draft_participant, user: current_user)) %>
 </div>
