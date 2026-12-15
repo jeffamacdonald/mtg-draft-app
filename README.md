@@ -75,6 +75,5 @@ To push latest build to dockerhub (kamal deploy will do this itself, but in case
 
 To deploy the application:
 1. Ensure all production environment variables are set in your .env file
-2. Push environment variables to the digital ocean VPS with `kamal env push`
-3. Ensure all changes are commited to the remote repository
-4. Deploy with `kamal deploy`
+2. Ensure all changes are commited to the remote repository
+3. Deploy with `kamal deploy`
