@@ -84,5 +84,8 @@ group :development do
 
   # Speed up commands on slow machines / big apps [https://github.com/rails/spring]
   # gem "spring"
+
+  # Deploy the app as a Docker container [https://kamal-deploy.org]
+  gem "kamal", "~> 2.0", require: false
 end
 
