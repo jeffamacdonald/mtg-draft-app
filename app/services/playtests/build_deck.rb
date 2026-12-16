@@ -15,7 +15,7 @@ module Playtests
 
     def call
       Decklists::Layout.call(draft_participant:, user:).zones["main"].flatten.map do |item|
-        { name: item.card.name, image: item.image_url, type: item.card.type_line }
+        { name: item.card.name, image: item.image_url, type: item.card.type_line, layout: item.card.layout }
       end
     end
 

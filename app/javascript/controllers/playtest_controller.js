@@ -7,6 +7,21 @@ const LABELS = { library: "Library", hand: "Hand", battlefield: "Battlefield", g
 const OPENING_HAND = 7
 const STARTING_LIFE = 20
 const LOG_LIMIT = 200
+const DOUBLE_FACED = ["transform", "modal_dfc", "double_faced_token", "reversible_card"]
+// [name, type line, power/toughness, color]
+const TOKENS = [
+  ["Soldier", "Token Creature — Soldier", "1/1", "W"],
+  ["Spirit", "Token Creature — Spirit", "1/1", "W"],
+  ["Zombie", "Token Creature — Zombie", "2/2", "B"],
+  ["Goblin", "Token Creature — Goblin", "1/1", "R"],
+  ["Elf Warrior", "Token Creature — Elf Warrior", "1/1", "G"],
+  ["Saproling", "Token Creature — Saproling", "1/1", "G"],
+  ["Beast", "Token Creature — Beast", "3/3", "G"],
+  ["Treasure", "Token Artifact — Treasure", null, "C"],
+  ["Food", "Token Artifact — Food", null, "C"],
+  ["Clue", "Token Artifact — Clue", null, "C"],
+  ["Blood", "Token Artifact — Blood", null, "C"],
+]
 const LANES = 3 // battlefield rows: 0 creatures, 1 other, 2 lands (lands sit nearest their owner's hand)
 
 function el(tag, className = "", text = "") {
@@ -123,9 +138,15 @@ export default class extends Controller {
     const from = ZONES.find((zone) => zones[zone].some((card) => card.id === id))
     const [card] = zones[from].splice(zones[from].findIndex((c) => c.id === id), 1)
     const list = zones[to]
+    if (card.token && to !== "battlefield") {
+      this.log(`${this.who(p)}: ${card.name} token ceases to exist`)
+      return this.refresh(p, from, to) // `to` too: a dragged token is already in that zone's DOM
+    }
     if (to !== "battlefield") {
       card.tapped = false
       card.counters = 0
+      card.faceDown = false
+      card.flipped = false
     }
     if (from !== to && !quiet) this.log(`${this.who(p)}: ${card.name} ${LABELS[from].toLowerCase()} → ${LABELS[to].toLowerCase()}`)
     if (to === "battlefield") {
@@ -180,6 +201,53 @@ export default class extends Controller {
     card.counters = Math.max(0, (card.counters ?? 0) + delta)
     this.log(`${this.who(p)}: ${card.name} has ${card.counters} counter${card.counters === 1 ? "" : "s"}`)
     this.refresh(p, "battlefield")
+  }
+
+  // Tokens only exist on the battlefield and vanish when they leave it
+  createToken(p, [name, type, pt, color]) {
+    const seq = (this.state.tokenSeq = (this.state.tokenSeq ?? 0) + 1)
+    const card = { id: `${p}-t${seq}`, name, type, pt, color, token: true, tapped: false }
+    this.state.players[p].zones.battlefield.push(card)
+    this.log(`${this.who(p)} creates a ${name} token`)
+    this.refresh(p, "battlefield")
+  }
+
+  // A prompt like "Dragon 4/4 R": a name, then optional power/toughness and color (W U B R G)
+  createCustomToken(p) {
+    const answer = prompt("Token: name, then optional power/toughness and color.\nExample: Dragon 4/4 R", "")
+    const match = answer?.trim().match(/^(.+?)(?:\s+(\d+\/\d+))?(?:\s+([WUBRG]))?$/i)
+    if (!match) return
+    const [, name, pt, color] = match
+    this.createToken(p, [name, `Token ${pt ? "Creature" : "Artifact"}`, pt ?? null, color?.toUpperCase() ?? "C"])
+  }
+
+  showTokenMenu(p, x, y) {
+    const items = TOKENS.map((token) => [`${token[0]}${token[2] ? ` ${token[2]}` : ""}`, () => this.createToken(p, token)])
+    items.push([ "Custom…", () => this.createCustomToken(p) ])
+    this.showMenu(items, x, y, "Create token")
+  }
+
+  // Shows the top N cards of the library to act on, and to put back on top in any order
+  scry(p) {
+    const library = this.state.players[p].zones.library
+    if (!library.length) return
+    const n = Math.min(library.length, Math.floor(Number(prompt(`Scry how many cards? (1-${library.length})`, "1"))))
+    if (!(n > 0)) return
+    this.log(`${this.who(p)} scries ${n}`)
+    this.openViewer(p, "library", library.slice(0, n).map((card) => card.id))
+  }
+
+  // Turns a battlefield card face down (or up), or transforms/flips it
+  toggleFace(p, id, flag) {
+    const card = this.state.players[p].zones.battlefield.find((c) => c.id === id)
+    card[flag] = !card[flag]
+    const text = flag === "faceDown" ? (card.faceDown ? "turns a card face down" : `turns ${card.name} face up`) : `${card.layout === "flip" ? "flips" : "transforms"} ${card.name}`
+    this.log(`${this.who(p)} ${text}`)
+    this.refresh(p, "battlefield")
+  }
+
+  canFlip(card) {
+    return card.layout === "flip" || (DOUBLE_FACED.includes(card.layout) && card.image.includes("/front/"))
   }
 
   untapAll(p) {
@@ -273,7 +341,11 @@ export default class extends Controller {
       el("strong", "text-light", this.who(p)),
       lifeControls,
       this.button("Untap all", "untap", p),
-      this.button("Mulligan", "mulligan", p)
+      this.button("Mulligan", "mulligan", p),
+      this.button("Token", "token", p),
+      this.button("Shuffle", "shuffle", p),
+      this.button("Scry", "scry", p),
+      this.buildTutor(p)
     )
 
     const piles = el("div", "pt-piles")
@@ -295,12 +367,7 @@ export default class extends Controller {
     const pile = el("div", "pt-pile")
     const label = el("div", "pt-pile-label text-light")
     label.append(el("span", "", LABELS[zone]), el("span", "pt-count ms-1"))
-    pile.append(label)
-    if (zone === "library") {
-      label.append(this.button("Shuffle", "shuffle", p))
-      pile.append(this.buildTutor(p))
-    }
-    pile.append(this.buildZone(p, zone, "pt-pile-zone"))
+    pile.append(label, this.buildZone(p, zone, "pt-pile-zone"))
     return pile
   }
 
@@ -384,17 +451,39 @@ export default class extends Controller {
     return button
   }
 
+  imageOf(card) {
+    const backFace = card.flipped && DOUBLE_FACED.includes(card.layout)
+    return backFace ? card.image.replace("/front/", "/back/") : card.image
+  }
+
+  tokenFace(card) {
+    const face = el("div", `pt-token pt-token-${card.color}`)
+    face.append(el("div", "pt-token-name", card.name), el("div", "pt-token-type", card.type.replace("Token ", "")))
+    if (card.pt) face.append(el("div", "pt-token-pt", card.pt))
+    return face
+  }
+
   cardEl(p, zone, card) {
-    const node = el("div", `pt-card${card.tapped ? " pt-tapped" : ""}`)
+    const node = el("div", `pt-card${card.tapped ? " pt-tapped" : ""}${card.flipped && card.layout === "flip" ? " pt-upside-down" : ""}`)
     node.dataset.player = p
     node.dataset.zone = zone
     node.dataset.id = card.id
-    const img = el("img")
-    img.src = card.image
-    img.alt = card.name
-    img.draggable = false
-    img.loading = "lazy"
-    node.append(img)
+    if (card.token) {
+      node.append(this.tokenFace(card))
+    } else {
+      const image = this.imageOf(card)
+      node.dataset.image = image // what the hover preview shows, even when the card is face down
+      if (card.faceDown) {
+        node.append(el("div", "pt-back pt-facedown"))
+      } else {
+        const img = el("img")
+        img.src = image
+        img.alt = card.name
+        img.draggable = false
+        img.loading = "lazy"
+        node.append(img)
+      }
+    }
     if (card.counters) node.append(el("span", "pt-counter", String(card.counters)))
     return node
   }
@@ -450,6 +539,12 @@ export default class extends Controller {
         return this.refresh(p, "library")
       case "untap": return this.untapAll(p)
       case "mulligan": return this.mulligan(p)
+      case "scry": return this.scry(p)
+      case "token": {
+        event.stopPropagation() // the document listener would close the menu straight away
+        const { left, bottom } = target.getBoundingClientRect()
+        return this.showTokenMenu(p, left, bottom)
+      }
       case "life": return this.changeLife(p, Number(target.dataset.delta))
       case "close": return this.closeViewer()
     }
@@ -502,6 +597,12 @@ export default class extends Controller {
       items.push([ card.tapped ? "Untap" : "Tap", () => this.toggleTap(p, card.id) ])
       items.push([ "Add counter", () => this.changeCounters(p, card.id, 1) ])
       if (card.counters) items.push([ "Remove counter", () => this.changeCounters(p, card.id, -1) ])
+      if (!card.token) items.push([ card.faceDown ? "Turn face up" : "Turn face down", () => this.toggleFace(p, card.id, "faceDown") ])
+      if (!card.token && this.canFlip(card)) items.push([ card.layout === "flip" ? "Flip" : "Transform", () => this.toggleFace(p, card.id, "flipped") ])
+    }
+    if (card.token) {
+      items.push([ "Remove token", () => this.move(p, card.id, "graveyard") ])
+      return this.showMenu(items, x, y)
     }
     ZONES.filter((to) => to !== zone && to !== "library").forEach((to) => items.push([ `To ${LABELS[to].toLowerCase()}`, () => this.move(p, card.id, to) ]))
     items.push([ "To library (top)", () => this.move(p, card.id, "library", 0) ])
@@ -529,32 +630,71 @@ export default class extends Controller {
     this.menuTarget.hidden = true
   }
 
-  openViewer(p, zone) {
-    this.viewing = { p, zone }
+  // Puts the given cards back on top of the library in that order (they are already the top cards)
+  reorderTop(p, ids) {
+    const library = this.state.players[p].zones.library
+    const byId = new Map(library.map((card) => [card.id, card]))
+    library.splice(0, ids.length, ...ids.map((id) => byId.get(id)))
+    this.log(`${this.who(p)} reorders the top of their library`)
+    this.refresh(p, "library")
+  }
+
+  // `ids` limits the viewer to those cards (the top of the library while looking at it)
+  openViewer(p, zone, ids = null) {
+    this.viewing = { p, zone, ids }
     this.renderViewer()
     this.viewerTarget.show()
   }
 
   closeViewer() {
     this.viewing = null
+    this.viewerSortable?.destroy()
+    this.viewerSortable = null
     this.viewerTarget.close()
   }
 
   renderViewer() {
-    const { p, zone } = this.viewing
-    const cards = [...this.state.players[p].zones[zone]]
-    if (zone !== "library") cards.reverse() // top of the pile first, like the library
+    const { p, zone, ids } = this.viewing
+    const pile = this.state.players[p].zones[zone]
+    let cards
+    let title
+    if (ids) {
+      // Cards still among the top of the library, in library order
+      cards = pile.slice(0, ids.length).filter((card) => ids.includes(card.id))
+      title = `${this.who(p)}: scrying ${ids.length}`
+    } else {
+      cards = [...pile]
+      if (zone !== "library") cards.reverse() // top of the pile first, like the library
+      title = `${this.who(p)}: ${LABELS[zone]} (${cards.length}, top first)`
+    }
     const head = el("div", "pt-viewer-head")
-    head.append(el("strong", "", `${this.state.players[p].name}: ${LABELS[zone]} (${cards.length}, top first)`), this.button("Close", "close", p, zone))
+    head.append(el("strong", "", title), this.button("Close", "close", p, zone))
     const grid = el("div", "pt-viewer-grid")
     grid.append(...cards.map((card) => this.cardEl(p, zone, card)))
-    this.viewerTarget.replaceChildren(head, grid)
+    this.viewerSortable?.destroy()
+    this.viewerSortable = null
+    if (!ids) return this.viewerTarget.replaceChildren(head, grid)
+
+    // Scrying: the first card is the top of the library, and the order can be changed by dragging
+    grid.firstElementChild?.classList.add("pt-top")
+    this.viewerSortable = Sortable.create(grid, {
+      draggable: ".pt-card",
+      animation: 120,
+      onEnd: () => {
+        const order = [...grid.children].map((node) => node.dataset.id)
+        // Re-render after Sortable has finished with its own DOM changes
+        setTimeout(() => this.reorderTop(p, order), 0)
+      },
+    })
+    const hint = el("div", "pt-viewer-hint", "Drag to reorder. The first card, marked TOP, is the top of the library. Cards you don't move stay where they are.")
+    this.viewerTarget.replaceChildren(head, hint, grid)
   }
 
   hover(event) {
     const node = event.target.closest(".pt-card")
     if (!node) return
-    this.previewTarget.src = node.querySelector("img").src
+    if (!node.dataset.image) return // tokens have no picture
+    this.previewTarget.src = node.dataset.image
     this.previewTarget.hidden = false
   }
 
