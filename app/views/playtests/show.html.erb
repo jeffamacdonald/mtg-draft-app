@@ -1,4 +1,4 @@
-<div class="playtest" data-controller="playtest"
+<div class="playtest<%= " playtest-goldfish" unless @opponent %>" data-controller="playtest"
      data-playtest-decks-value="<%= @decks.to_json %>"
      data-playtest-key-value="playtest:<%= @draft_participant.id %>:<%= @opponent&.id %>">
   <div class="playtest-bar">

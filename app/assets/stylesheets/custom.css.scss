@@ -161,6 +161,8 @@
   display: flex;
   flex-direction: column;
 }
+// One board has the whole screen, so the cards can be bigger
+.playtest-goldfish { --pt-card-w: 14vh; }
 .playtest-bar {
   display: flex;
   align-items: center;
