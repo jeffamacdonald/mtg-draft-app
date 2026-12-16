@@ -13,6 +13,7 @@
     <button class="btn btn-sm btn-light" data-action="playtest#nextTurn">Next turn</button>
     <button class="btn btn-sm btn-light" data-action="playtest#toggleLog">Log</button>
   </div>
+  <div class="playtest-tabs" data-playtest-target="tabs" data-action="click->playtest#click"></div>
   <div class="playtest-boards" data-playtest-target="boards"
        data-action="click->playtest#click change->playtest#change dblclick->playtest#dblclick contextmenu->playtest#contextmenu mouseover->playtest#hover mouseout->playtest#unhover"></div>
   <div class="playtest-log" data-playtest-target="log" hidden></div>

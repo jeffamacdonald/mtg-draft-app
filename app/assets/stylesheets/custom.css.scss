@@ -158,8 +158,10 @@
 .playtest {
   --pt-card-w: 7vh;
   height: 100vh;
+  height: 100dvh; // the visible height on phones, where the browser bars come and go
   display: flex;
   flex-direction: column;
+  touch-action: manipulation; // no double-tap zoom
 }
 // One board has the whole screen, so the cards can be bigger
 .playtest-goldfish { --pt-card-w: 14vh; }
@@ -325,4 +327,59 @@
   border-radius: 10px;
   pointer-events: none;
   &[hidden] { display: none; }
+}
+
+.playtest-tabs { display: none; }
+.pt-card, .pt-card img { -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  .pt-btn { --bs-btn-padding-y: .3rem; --bs-btn-padding-x: .5rem; }
+}
+
+// Small screens: one board at a time, switched with the tabs
+@media (max-width: 900px), (max-height: 500px) {
+  .playtest, .playtest-goldfish { --pt-card-w: 11vh; }
+  .pt-board:not(.pt-shown) { display: none; }
+  .playtest-tabs {
+    display: flex;
+    gap: .25rem;
+    padding: .25rem .5rem;
+    background: #111;
+    &:empty { display: none; }
+    .btn { flex: 1; }
+  }
+  .playtest-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    > * { flex: none; }
+    select { max-width: 9rem; }
+  }
+}
+
+// Phones in portrait: the piles, actions and play area stack, and the board scrolls if it must
+@media (max-width: 700px) {
+  .playtest, .playtest-goldfish { --pt-card-w: 17vw; }
+  .pt-body { flex-direction: column; overflow-y: auto; }
+  .pt-piles { flex-direction: row; flex: none; width: auto; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+  .pt-pile { flex: none; width: calc(var(--pt-card-w) + .5rem); }
+  .pt-pile-label { font-size: .6rem; }
+  .pt-controls {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid #444;
+    overflow-y: visible;
+  }
+  .pt-life-controls { display: flex; align-items: center; gap: .25rem; }
+  .pt-life { font-size: 1.25rem; min-width: 2ch; }
+  .pt-tutor { width: auto; min-width: 8rem; }
+  .pt-main { flex: 1 0 auto; }
+  .pt-battlefield { flex: 0 0 auto; overflow: visible; }
+  .pt-lane { flex: 0 0 auto; }
+  .pt-viewer-grid .pt-card { width: 90px; }
+  .playtest-preview { right: auto; left: 50%; transform: translate(-50%, -50%); width: 70vw; max-width: 300px; }
+  .playtest-log { width: 80vw; max-width: 260px; }
 }

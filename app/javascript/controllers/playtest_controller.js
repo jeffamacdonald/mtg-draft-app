@@ -5,6 +5,8 @@ const ZONES = ["library", "hand", "battlefield", "graveyard", "exile"]
 const PILES = ["library", "graveyard", "exile"]
 const LABELS = { library: "Library", hand: "Hand", battlefield: "Battlefield", graveyard: "Graveyard", exile: "Exile" }
 const OPENING_HAND = 7
+// Phones and tablets: no hover, right-click or reliable double-click, so a tap opens the card menu
+const TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches
 const STARTING_LIFE = 20
 const LOG_LIMIT = 200
 const DOUBLE_FACED = ["transform", "modal_dfc", "double_faced_token", "reversible_card"]
@@ -36,15 +38,20 @@ function el(tag, className = "", text = "") {
 // Player 0 is the user, player 1 the optional opponent. Library index 0 is the top of the library;
 // the last card of the graveyard and exile is the top of the pile.
 export default class extends Controller {
-  static targets = ["boards", "menu", "viewer", "preview", "turn", "log"]
+  static targets = ["boards", "menu", "viewer", "preview", "turn", "log", "tabs"]
   static values = { decks: Array, key: String }
 
   connect() {
     this.state = this.load()
     if (!this.state) this.deal()
     this.viewing = null
+    this.shown = 0 // the board on screen when only one fits (small screens)
     this.build()
-    this.closeOnOutside = (event) => { if (!this.menuTarget.contains(event.target)) this.closeMenu() }
+    this.closeOnOutside = (event) => {
+      if (this.menuTarget.contains(event.target)) return
+      this.closeMenu()
+      if (TOUCH) this.hidePreview()
+    }
     this.closeOnEscape = (event) => { if (event.key === "Escape") { this.closeMenu(); this.closeViewer() } }
     document.addEventListener("click", this.closeOnOutside)
     document.addEventListener("keydown", this.closeOnEscape)
@@ -193,6 +200,7 @@ export default class extends Controller {
     this.log(`${this.who(p)}: life ${player.life} → ${player.life + delta}`)
     player.life += delta
     this.lifeEls[p].textContent = player.life
+    this.renderTabs()
     this.save()
   }
 
@@ -264,7 +272,9 @@ export default class extends Controller {
     this.log(`Turn ${this.state.turn}: ${this.who(p)}`)
     this.untapAll(p)
     this.draw(p)
+    this.shown = p
     this.renderTurn()
+    this.renderShown()
     this.save()
   }
 
@@ -321,6 +331,23 @@ export default class extends Controller {
     this.boardsTarget.replaceChildren(...boards)
     this.state.players.forEach((_, p) => ZONES.forEach((zone) => this.renderZone(p, zone)))
     this.renderTurn()
+    this.renderShown()
+  }
+
+  // On small screens only one board fits: CSS hides the others and the tabs switch between them
+  renderShown() {
+    this.state.players.forEach((_, p) => this.boardEls[p].classList.toggle("pt-shown", p === this.shown))
+    this.renderTabs()
+  }
+
+  renderTabs() {
+    const { players } = this.state
+    const tabs = players.length < 2 ? [] : players.map((player, p) => {
+      const tab = this.button(`${this.who(p)} (${player.life})`, "show", p)
+      tab.classList.toggle("active", p === this.shown)
+      return tab
+    })
+    this.tabsTarget.replaceChildren(...tabs)
   }
 
   renderTurn() {
@@ -426,6 +453,8 @@ export default class extends Controller {
       draggable: ".pt-card",
       sort: !PILES.includes(zone),
       animation: 120,
+      delay: 150, // on touch screens a quick swipe scrolls; press and hold to drag
+      delayOnTouchOnly: true,
       onEnd: (event) => {
         const to = event.to.dataset.zone
         const index = PILES.includes(to) ? null : event.newIndex
@@ -540,6 +569,9 @@ export default class extends Controller {
       case "untap": return this.untapAll(p)
       case "mulligan": return this.mulligan(p)
       case "scry": return this.scry(p)
+      case "show":
+        this.shown = p
+        return this.renderShown()
       case "token": {
         event.stopPropagation() // the document listener would close the menu straight away
         const { left, bottom } = target.getBoundingClientRect()
@@ -564,6 +596,7 @@ export default class extends Controller {
   clickCard(event) {
     const ref = this.cardRef(event)
     if (!ref) return
+    this.hidePreview()
     if (this.viewerTarget.contains(event.target)) {
       // Stop the document listener closing the menu we just opened. The menu is offset from the
       // cursor so the second click of a double-click lands on the card, not on a menu item.
@@ -571,11 +604,15 @@ export default class extends Controller {
       this.openMenu(ref, event.clientX + 8, event.clientY + 8)
     } else if (PILES.includes(ref.zone)) {
       this.openViewer(ref.p, ref.zone)
+    } else if (TOUCH) {
+      event.stopPropagation()
+      this.openMenu(ref, event.clientX, event.clientY)
     }
   }
 
   // Double-click: tap or untap on the battlefield, play from hand, otherwise return to hand
   dblclick(event) {
+    if (TOUCH) return // a tap opens the menu instead
     const ref = this.cardRef(event)
     if (!ref) return
     this.hidePreview()
@@ -593,6 +630,7 @@ export default class extends Controller {
 
   openMenu({ p, zone, card }, x, y) {
     const items = []
+    if (TOUCH && !card.token) items.push([ "View card", () => this.showPreview(this.imageOf(card)) ])
     if (zone === "battlefield") {
       items.push([ card.tapped ? "Untap" : "Tap", () => this.toggleTap(p, card.id) ])
       items.push([ "Add counter", () => this.changeCounters(p, card.id, 1) ])
@@ -680,6 +718,8 @@ export default class extends Controller {
     this.viewerSortable = Sortable.create(grid, {
       draggable: ".pt-card",
       animation: 120,
+      delay: 150,
+      delayOnTouchOnly: true,
       onEnd: () => {
         const order = [...grid.children].map((node) => node.dataset.id)
         // Re-render after Sortable has finished with its own DOM changes
@@ -691,10 +731,14 @@ export default class extends Controller {
   }
 
   hover(event) {
+    if (TOUCH) return // touch screens fake hover on tap; the menu's "View card" shows the preview
     const node = event.target.closest(".pt-card")
     if (!node) return
-    if (!node.dataset.image) return // tokens have no picture
-    this.previewTarget.src = node.dataset.image
+    if (node.dataset.image) this.showPreview(node.dataset.image) // tokens have no picture
+  }
+
+  showPreview(image) {
+    this.previewTarget.src = image
     this.previewTarget.hidden = false
   }
 
