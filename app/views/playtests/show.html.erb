@@ -1,0 +1,24 @@
+<div class="playtest<%= " playtest-goldfish" unless @opponent %>" data-controller="playtest"
+     data-playtest-decks-value="<%= @decks.to_json %>"
+     data-playtest-key-value="playtest:<%= @draft_participant.id %>:<%= @opponent&.id %>">
+  <div class="playtest-bar">
+    <%= link_to "Exit", picks_draft_participant_path(@draft_participant), class: "btn btn-sm btn-warning" %>
+    <%= form_with url: draft_participant_playtest_path(@draft_participant), method: :get, class: "d-flex align-items-center gap-2" do |f| %>
+      <%= f.label :opponent_id, "Opponent", class: "text-light small" %>
+      <%= f.select :opponent_id, options_from_collection_for_select(@opponents, :id, :display_name, @opponent&.id),
+            { include_blank: "Goldfish (no opponent)" }, class: "form-select form-select-sm", onchange: "this.form.requestSubmit()" %>
+    <% end %>
+    <button class="btn btn-sm btn-light" data-action="playtest#newGame">New game</button>
+    <span class="text-light" data-playtest-target="turn"></span>
+    <button class="btn btn-sm btn-light" data-action="playtest#nextTurn">Next turn</button>
+    <button class="btn btn-sm btn-light" data-action="playtest#toggleLog">Log</button>
+  </div>
+  <div class="playtest-tabs" data-playtest-target="tabs" data-action="click->playtest#click"></div>
+  <div class="playtest-boards" data-playtest-target="boards"
+       data-action="click->playtest#click change->playtest#change dblclick->playtest#dblclick contextmenu->playtest#contextmenu mouseover->playtest#hover mouseout->playtest#unhover"></div>
+  <div class="playtest-log" data-playtest-target="log" hidden></div>
+  <div class="playtest-menu" data-playtest-target="menu" hidden></div>
+  <dialog class="playtest-viewer" data-playtest-target="viewer"
+          data-action="click->playtest#click dblclick->playtest#dblclick contextmenu->playtest#contextmenu mouseover->playtest#hover mouseout->playtest#unhover"></dialog>
+  <img class="playtest-preview" data-playtest-target="preview" alt="" hidden>
+</div>
