@@ -30,6 +30,7 @@ Rails.application.routes.draw do
     end
     resources :decklist_entries, only: [:show, :create, :destroy]
     resource :deck_submission, only: [:create]
+    resource :playtest, only: [:show]
   end
   resources :participant_picks, only: [ :new, :show, :edit, :update ] do
     member do
