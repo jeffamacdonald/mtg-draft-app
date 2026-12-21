@@ -41,6 +41,7 @@ class Draft < ApplicationRecord
   has_many :participant_picks
   has_many :draft_images
   has_one :tournament
+  has_many :draft_dates, dependent: :destroy
   has_many :transfer_portal_transactions
   has_many :transfer_portal_transaction_offerings, :through => :transfer_portal_transactions
   enum :status, DraftStatus.all.zip(DraftStatus.all).to_h

@@ -16,6 +16,8 @@ Rails.application.routes.draw do
     end
     resources :transfer_portal_transactions, only: [:index, :create]
     resources :draft_images, only: [:create]
+    resource :availability, only: [:show, :update], controller: "draft_availabilities"
+    resources :draft_dates, only: [:create, :destroy]
   end
   resources :draft_images, only: [:show, :update, :destroy]
   resources :draft_participants, only: [:new, :create, :edit, :update] do

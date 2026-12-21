@@ -71,6 +71,9 @@
   }
   > tbody > tr:nth-child(even) > * { background-color: rgba(90, 60, 20, .08); }
 }
+.table.availability-grid { --bs-table-color: #{$parchment}; } // row labels sit on the dark page; coloured cells set their own
+// Keep answer colours on every row; the zebra striping above would otherwise paint over them.
+.table.availability-grid > tbody > tr > td { &.table-success, &.table-warning, &.table-danger { background-color: var(--bs-table-bg); } }
 
 // Thicker line separating the Rd column from the picks.
 .pick-list-table > thead > tr > :first-child, .pick-list-table > tbody > tr > :first-child { border-right: 3px solid #1a1008; }
