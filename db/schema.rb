@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -140,6 +140,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.index ["draft_participant_id", "user_id"], name: "index_decklists_on_draft_participant_id_and_user_id", unique: true
     t.index ["draft_participant_id"], name: "index_decklists_on_draft_participant_id"
     t.index ["user_id"], name: "index_decklists_on_user_id"
+  end
+
+  create_table "draft_date_responses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "draft_date_id", null: false
+    t.uuid "user_id", null: false
+    t.string "response", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_date_id", "user_id"], name: "index_draft_date_responses_on_draft_date_id_and_user_id", unique: true
+    t.index ["draft_date_id"], name: "index_draft_date_responses_on_draft_date_id"
+    t.index ["user_id"], name: "index_draft_date_responses_on_user_id"
+  end
+
+  create_table "draft_dates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "draft_id", null: false
+    t.date "date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["draft_id", "date"], name: "index_draft_dates_on_draft_id_and_date", unique: true
+    t.index ["draft_id"], name: "index_draft_dates_on_draft_id"
   end
 
   create_table "draft_images", force: :cascade do |t|
@@ -350,6 +370,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
   add_foreign_key "decklist_entries", "decklists"
   add_foreign_key "decklists", "draft_participants"
   add_foreign_key "decklists", "users"
+  add_foreign_key "draft_date_responses", "draft_dates"
+  add_foreign_key "draft_date_responses", "users"
+  add_foreign_key "draft_dates", "drafts"
   add_foreign_key "draft_images", "drafts"
   add_foreign_key "draft_images", "participant_picks"
   add_foreign_key "draft_participants", "drafts"

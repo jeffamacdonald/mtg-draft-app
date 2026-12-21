@@ -18,5 +18,9 @@
     <%= render(ButtonComponent.new(url: new_draft_participant_path(draft_id: @draft.id), variation: :primary, data: { turbo_frame: "modal" })) { "Join" } %>
   </div>
 <% end %>
+<div class="container text-center mb-2">
+  <%= render(ButtonComponent.new(url: draft_availability_path(@draft), variation: :secondary)) { "Calendar Availability" } %>
+</div>
+<%= render(DraftAvailabilityGridComponent.new(draft: @draft)) %>
 <%= render(DraftDetailsComponent.new(draft: @draft)) %>
 <%= render(ParticipantsListComponent.new(draft: @draft, current_user:)) %>
