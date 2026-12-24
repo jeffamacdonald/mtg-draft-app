@@ -1,6 +1,6 @@
 class DraftDatesController < ApplicationController
   before_action :find_draft
-  before_action :require_pending_draft_owner
+  before_action :require_unstarted_draft_owner
 
   def create
     Drafts::AddDates.call(draft: @draft, start_date: parse_date(params[:start_date]), end_date: parse_date(params[:end_date]), weekdays: Array(params[:weekdays]).map(&:to_i))
@@ -27,8 +27,8 @@ class DraftDatesController < ApplicationController
     @draft = Draft.find(params[:draft_id])
   end
 
-  def require_pending_draft_owner
-    return if @draft.owner == current_user && @draft.pending?
+  def require_unstarted_draft_owner
+    return if @draft.owner == current_user && @draft.unstarted?
 
     redirect_to draft_path(@draft), status: :see_other
   end

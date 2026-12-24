@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Drafts
-  # Removes a participant from a pending draft, along with anything they set up before it started.
+  # Removes a participant from a draft that has not started, along with anything they set up before it started.
   class RemoveParticipant
     def self.call(draft_participant:)
       new(draft_participant:).call

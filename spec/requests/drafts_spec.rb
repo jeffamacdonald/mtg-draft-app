@@ -68,6 +68,68 @@ RSpec.describe DraftsController, type: :request do
       post start_draft_path(draft)
       expect_rejection
     end
+
+    it 'does not open the draft for joining' do
+      post open_joining_draft_path(draft)
+      expect_rejection
+    end
+  end
+
+  describe 'moving a draft from pending to active' do
+    let(:draft) { create(:draft, status: DraftStatus.pending) }
+
+    context 'as the owner' do
+      before { sign_in draft.owner }
+
+      it 'opens a pending draft for joining' do
+        post open_joining_draft_path(draft)
+        expect(draft.reload).to be_joinable
+      end
+
+      it 'does not reopen a draft that has started' do
+        draft.update!(status: DraftStatus.active)
+        post open_joining_draft_path(draft)
+        expect(draft.reload).to be_active
+      end
+
+      it 'does not start a draft that has not been opened for joining' do
+        post start_draft_path(draft)
+        expect(draft.reload).to be_pending
+        expect(flash[:error]).to include('open for joining')
+      end
+
+      it 'starts a joinable draft' do
+        create(:draft_participant, draft:)
+        draft.update!(status: DraftStatus.joinable)
+        post start_draft_path(draft)
+        expect(draft.reload).to be_active
+        expect(draft.participant_picks.count).to eq(draft.rounds)
+      end
+
+      it 'offers only the next step on the draft page' do
+        get draft_path(draft)
+        expect(response.body).to include('Open for Joining')
+        expect(response.body).not_to include('Start Draft')
+
+        draft.update!(status: DraftStatus.joinable)
+        get draft_path(draft)
+        expect(response.body).to include('Start Draft')
+        expect(response.body).not_to include('Open for Joining')
+      end
+    end
+
+    it 'shows other users the join button only once the draft is joinable' do
+      sign_in create(:user)
+      join_link = "a[href='#{new_draft_participant_path(draft_id: draft.id)}']"
+
+      get draft_path(draft)
+      expect(response.parsed_body.at_css(join_link)).to be_nil
+      expect(response.body).not_to include('Open for Joining')
+
+      draft.update!(status: DraftStatus.joinable)
+      get draft_path(draft)
+      expect(response.parsed_body.at_css(join_link)).to be_present
+    end
   end
 
   describe 'POST #add_participant' do
@@ -79,6 +141,12 @@ RSpec.describe DraftsController, type: :request do
       before { sign_in owner }
 
       it 'adds the user to a pending draft' do
+        expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
+          .to change { draft.draft_participants.where(user: other).count }.by(1)
+      end
+
+      it 'adds the user to a joinable draft' do
+        draft.update!(status: DraftStatus.joinable)
         expect { post add_participant_draft_path(draft), params: { user_id: other.id } }
           .to change { draft.draft_participants.where(user: other).count }.by(1)
       end

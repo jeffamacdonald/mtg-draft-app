@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Drafts
-  # Adds a user to a pending draft on the owner's behalf.
+  # Adds a user to a draft that has not started, on the owner's behalf.
   class AddParticipant
     def self.call(draft:, user:)
       new(draft:, user:).call

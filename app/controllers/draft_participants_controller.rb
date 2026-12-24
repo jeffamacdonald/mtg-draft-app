@@ -1,13 +1,13 @@
 class DraftParticipantsController < ApplicationController
   before_action :authorize_settings, only: [ :edit, :update ]
+  before_action :require_joinable_draft, only: [ :new, :create ]
   before_action :authorize_removal, only: :destroy
 
   def new
-    @draft = Draft.find(params[:draft_id])
   end
 
   def create
-    draft_participant = DraftParticipant.create(create_params)
+    draft_participant = DraftParticipant.create(**create_params, user: current_user)
     draft_participant.set_display_color!
     redirect_to draft_path(draft_participant.draft)
   end
@@ -28,8 +28,8 @@ class DraftParticipantsController < ApplicationController
   end
 
   def destroy
-    if !@draft_participant.draft.pending?
-      flash[:error] = "Can only remove participants from a pending draft."
+    if !@draft_participant.draft.unstarted?
+      flash[:error] = "Can't remove participants once the draft has started."
     elsif @draft_participant.user == current_user
       flash[:error] = "You can't remove yourself from your own draft."
     else
@@ -50,6 +50,14 @@ class DraftParticipantsController < ApplicationController
 
   private
 
+  def require_joinable_draft
+    @draft = Draft.find(action_name == "create" ? create_params[:draft_id] : params[:draft_id])
+    return if @draft.joinable?
+
+    flash[:error] = "This draft isn't open for joining."
+    redirect_to draft_path(@draft), status: :see_other
+  end
+
   def authorize_settings
     @draft_participant = DraftParticipant.find(params[:id])
     require_own_draft_participant(@draft_participant)
@@ -66,7 +74,6 @@ class DraftParticipantsController < ApplicationController
   def create_params
     params.require(:draft_participant).permit(
       :draft_id,
-      :user_id,
       :display_name
     )
   end

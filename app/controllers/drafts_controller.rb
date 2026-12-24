@@ -1,7 +1,7 @@
 class DraftsController < ApplicationController
   before_action :set_display_defaults, only: [:show]
-  before_action :find_draft, only: [:show, :edit, :update, :start, :pick_list_size, :add_participant]
-  before_action :require_draft_owner, only: [ :edit, :update, :start, :add_participant ]
+  before_action :find_draft, only: [:show, :edit, :update, :open_joining, :start, :pick_list_size, :add_participant]
+  before_action :require_draft_owner, only: [ :edit, :update, :open_joining, :start, :add_participant ]
   before_action :set_context, only: [:show]
   def index
   end
@@ -14,7 +14,7 @@ class DraftsController < ApplicationController
   end
 
   def edit
-    if @draft.status != DraftStatus.pending
+    unless @draft.unstarted?
       redirect_to draft_path(@draft)
     end
   end
@@ -24,22 +24,31 @@ class DraftsController < ApplicationController
     redirect_to draft_path(@draft)
   end
 
+  def open_joining
+    if @draft.pending?
+      @draft.update!(status: DraftStatus.joinable)
+    else
+      flash[:error] = "Can only open a pending draft for joining."
+    end
+    redirect_to draft_path(@draft), status: :see_other
+  end
+
   def start
-    if @draft.status == "pending"
+    if @draft.joinable?
       @draft.set_participant_positions!
       @draft.setup_picks!
       @draft.update!(status: "active")
       redirect_to draft_path(@draft)
     else
-      flash[:error] = "Can only start a pending draft."
+      flash[:error] = "Can only start a draft that's open for joining."
       redirect_to draft_path(@draft)
     end
   end
 
   def add_participant
     user = User.find_by(id: params[:user_id])
-    if @draft.status != DraftStatus.pending
-      flash[:error] = "Can only add users to a pending draft."
+    if !@draft.unstarted?
+      flash[:error] = "Can't add users once the draft has started."
     elsif user.nil? || @draft.draft_participants.exists?(user:)
       flash[:error] = "Choose a user who isn't already in the draft."
     else
@@ -115,7 +124,7 @@ class DraftsController < ApplicationController
 
   # Searches and view switches only replace the cube list frame, so skip the rest of the page
   def cube_list_frame_request?
-    cube_list_frame_header? && @draft.status != DraftStatus.pending
+    cube_list_frame_header? && !@draft.unstarted?
   end
 
   def cube_list_frame_header?

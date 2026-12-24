@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe DraftStatus do
   describe '.all' do
     it 'returns all status options' do
-      expect(described_class.all).to eq(['pending', 'active', 'completed'])
+      expect(described_class.all).to eq([ 'pending', 'joinable', 'active', 'completed' ])
     end
   end
 
