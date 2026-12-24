@@ -2,12 +2,17 @@
   <div class="card-header">PARTICIPANTS</div>
   <ul class="list-unstyled text-center">
     <% @draft.draft_participants.each do |dp| %>
-      <li>
+      <li class="d-flex justify-content-center align-items-center gap-2 mb-1">
         <%= dp.display_name %>
+        <% if can_remove?(dp) %>
+          <%= button_to "Remove", draft_participant_path(dp), method: :delete, class: "btn btn-sm btn-danger",
+                aria: { label: "Remove #{dp.display_name}" },
+                form: { data: { turbo_confirm: "Remove #{dp.display_name} from this draft?" } } %>
+        <% end %>
       </li>
     <% end %>
   </ul>
-  <% if can_add? %>
+  <% if can_manage? %>
     <%= form_with(url: add_participant_draft_path(draft), class: "d-flex justify-content-center gap-2 pb-3") do |f| %>
       <%= select_tag :user_id, options_from_collection_for_select(available_users, :id, :username), include_blank: "Add a user", class: "form-select w-auto" %>
       <%= render(ButtonComponent.new(variation: :secondary, size: :sm)) { "+" } %>

@@ -100,6 +100,74 @@ RSpec.describe DraftParticipantsController, type: :request do
     end
   end
 
+  describe 'DELETE #destroy' do
+    let(:draft) { create(:draft, status: DraftStatus.pending) }
+    let!(:draft_participant) { create(:draft_participant, draft:) }
+
+    context 'as the draft owner' do
+      before { sign_in draft.owner }
+
+      it 'shows a remove button with a confirmation on the pending draft page' do
+        get draft_path(draft)
+
+        form = response.parsed_body.at_css("form[action='#{draft_participant_path(draft_participant)}']")
+        expect(form['data-turbo-confirm']).to include(draft_participant.display_name)
+      end
+
+      it 'removes the participant and updates the count' do
+        expect { delete draft_participant_path(draft_participant) }
+          .to change { draft.reload.participants_count }.by(-1)
+
+        expect(DraftParticipant.exists?(draft_participant.id)).to be false
+        expect(response).to redirect_to(draft_path(draft))
+      end
+
+      it 'removes their queue, decklists and surrogate links in both directions' do
+        other = create(:draft_participant, draft:)
+        create(:queued_pick, draft_participant:)
+        Decklist.create!(draft_participant:, user: draft_participant.user)
+        create(:surrogate_draft_participant, draft_participant:, surrogate_participant: other)
+        create(:surrogate_draft_participant, draft_participant: other, surrogate_participant: draft_participant)
+
+        delete draft_participant_path(draft_participant)
+
+        expect(draft.draft_participants).to contain_exactly(other)
+        expect([ QueuedPick.count, Decklist.count, SurrogateDraftParticipant.count ]).to all(eq(0))
+      end
+
+      it 'does not let the owner remove themself' do
+        own_participant = create(:draft_participant, draft:, user: draft.owner)
+
+        get draft_path(draft)
+        expect(response.parsed_body.at_css("form[action='#{draft_participant_path(own_participant)}']")).to be_nil
+
+        expect { delete draft_participant_path(own_participant) }.not_to change(DraftParticipant, :count)
+        expect(flash[:error]).to include("can't remove yourself")
+      end
+
+      it 'does not remove anyone once the draft has started' do
+        draft.update!(status: DraftStatus.active)
+
+        expect { delete draft_participant_path(draft_participant) }.not_to change(DraftParticipant, :count)
+        expect(flash[:error]).to include('pending draft')
+      end
+    end
+
+    context 'as another participant' do
+      before { sign_in draft_participant.user }
+
+      it 'does not show the remove button' do
+        get draft_path(draft)
+        expect(response.parsed_body.at_css("form[action='#{draft_participant_path(draft_participant)}']")).to be_nil
+      end
+
+      it 'does not remove anyone' do
+        expect { delete draft_participant_path(draft_participant) }.not_to change(DraftParticipant, :count)
+        expect(flash[:error]).to include('Only the draft owner')
+      end
+    end
+  end
+
   describe 'GET #picks' do
     let(:draft) { create(:draft) }
     let(:user) { create(:user) }

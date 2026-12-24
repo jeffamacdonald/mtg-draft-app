@@ -20,7 +20,7 @@ Rails.application.routes.draw do
     resources :draft_dates, only: [:create, :destroy]
   end
   resources :draft_images, only: [:show, :update, :destroy]
-  resources :draft_participants, only: [:new, :create, :edit, :update] do
+  resources :draft_participants, only: [:new, :create, :edit, :update, :destroy] do
     member do
       get :picks
       get :pick_queue

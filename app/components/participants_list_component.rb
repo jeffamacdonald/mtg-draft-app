@@ -6,8 +6,12 @@ class ParticipantsListComponent < ViewComponent::Base
     @current_user = current_user
   end
 
-  def can_add?
+  def can_manage?
     draft.status == DraftStatus.pending && draft.owner == @current_user
+  end
+
+  def can_remove?(draft_participant)
+    can_manage? && draft_participant.user_id != draft.user_id
   end
 
   def available_users
