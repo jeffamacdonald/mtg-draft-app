@@ -1,5 +1,6 @@
 class DraftParticipantsController < ApplicationController
   before_action :authorize_settings, only: [ :edit, :update ]
+  before_action :authorize_removal, only: :destroy
 
   def new
     @draft = Draft.find(params[:draft_id])
@@ -26,6 +27,17 @@ class DraftParticipantsController < ApplicationController
     end
   end
 
+  def destroy
+    if !@draft_participant.draft.pending?
+      flash[:error] = "Can only remove participants from a pending draft."
+    elsif @draft_participant.user == current_user
+      flash[:error] = "You can't remove yourself from your own draft."
+    else
+      Drafts::RemoveParticipant.call(draft_participant: @draft_participant)
+    end
+    redirect_to draft_path(@draft_participant.draft), status: :see_other
+  end
+
   def picks
     @draft_participant = DraftParticipant.find(params[:id])
   end
@@ -41,6 +53,14 @@ class DraftParticipantsController < ApplicationController
   def authorize_settings
     @draft_participant = DraftParticipant.find(params[:id])
     require_own_draft_participant(@draft_participant)
+  end
+
+  def authorize_removal
+    @draft_participant = DraftParticipant.find(params[:id])
+    return if @draft_participant.draft.owner == current_user
+
+    flash[:error] = "Only the draft owner can remove participants."
+    redirect_to draft_path(@draft_participant.draft), status: :see_other
   end
 
   def create_params
