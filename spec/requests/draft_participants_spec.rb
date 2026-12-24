@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe DraftParticipantsController, type: :request do
   describe 'GET #new' do
-    let(:draft) { create(:draft) }
+    let(:draft) { create(:draft, status: DraftStatus.joinable) }
     let(:user) { create(:user) }
 
     before do
@@ -16,13 +16,12 @@ RSpec.describe DraftParticipantsController, type: :request do
   end
 
   describe 'POST #create' do
-    let(:draft) { create(:draft) }
+    let(:draft) { create(:draft, status: DraftStatus.joinable) }
     let(:user) { create(:user) }
     let(:valid_params) do
       {
         draft_participant: {
           draft_id: draft.id,
-          user_id: user.id,
           display_name: 'Participant 1'
         }
       }
@@ -42,6 +41,25 @@ RSpec.describe DraftParticipantsController, type: :request do
       it 'redirects to the draft show page' do
         post draft_participants_path, params: valid_params
         expect(response).to redirect_to(draft_path(draft))
+      end
+    end
+
+    it 'joins as the signed-in user, whatever user id is sent' do
+      other = create(:user)
+      valid_params[:draft_participant][:user_id] = other.id
+
+      post draft_participants_path, params: valid_params
+
+      expect(draft.users).to contain_exactly(user)
+    end
+
+    [ DraftStatus.pending, DraftStatus.active, DraftStatus.completed ].each do |status|
+      it "does not let anyone join a draft that is #{status}" do
+        draft.update!(status:)
+
+        expect { post draft_participants_path, params: valid_params }.not_to change(DraftParticipant, :count)
+        expect(response).to redirect_to(draft_path(draft))
+        expect(flash[:error]).to include("isn't open for joining")
       end
     end
   end
@@ -122,6 +140,12 @@ RSpec.describe DraftParticipantsController, type: :request do
         expect(response).to redirect_to(draft_path(draft))
       end
 
+      it 'removes a participant while the draft is open for joining' do
+        draft.update!(status: DraftStatus.joinable)
+
+        expect { delete draft_participant_path(draft_participant) }.to change(DraftParticipant, :count).by(-1)
+      end
+
       it 'removes their queue, decklists and surrogate links in both directions' do
         other = create(:draft_participant, draft:)
         create(:queued_pick, draft_participant:)
@@ -149,7 +173,7 @@ RSpec.describe DraftParticipantsController, type: :request do
         draft.update!(status: DraftStatus.active)
 
         expect { delete draft_participant_path(draft_participant) }.not_to change(DraftParticipant, :count)
-        expect(flash[:error]).to include('pending draft')
+        expect(flash[:error]).to include('once the draft has started')
       end
     end
 

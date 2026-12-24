@@ -15,7 +15,7 @@ class DraftAvailabilitiesController < ApplicationController
 
   def find_draft
     @draft = Draft.find(params[:draft_id])
-    redirect_to draft_path(@draft) unless @draft.pending?
+    redirect_to draft_path(@draft) unless @draft.unstarted?
   end
 
   def responses_param

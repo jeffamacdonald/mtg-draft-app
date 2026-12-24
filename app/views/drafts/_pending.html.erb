@@ -2,7 +2,13 @@
 <% if @draft.description.present? %>
   <%= render(DisplayCardComponent.new(width: :fit, classes: "mb-2")) { tag.div(@draft.description, class: "px-3 py-2", style: "white-space: pre-line") } %>
 <% end %>
-<% if @draft.owner == current_user %>
+<% if @draft.owner == current_user && @draft.pending? %>
+  <div class="container text-center mb-2">
+    <%= form_with(url: open_joining_draft_path(@draft)) do %>
+      <%= render(ButtonComponent.new) { "Open for Joining" } %>
+    <% end %>
+  </div>
+<% elsif @draft.owner == current_user %>
   <div class="container text-center mb-2">
     <%= form_with(url: start_draft_path(@draft)) do |f| %>
       <%= render(ButtonComponent.new) {"Start Draft"} %>
@@ -13,7 +19,7 @@
     <% end %>
   </div>
 <% end %>
-<% unless @draft.users.include? current_user %>
+<% if @draft.joinable? && !@draft.users.include?(current_user) %>
   <div class="container text-center mb-2">
     <%= render(ButtonComponent.new(url: new_draft_participant_path(draft_id: @draft.id), variation: :primary, data: { turbo_frame: "modal" })) { "Join" } %>
   </div>

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   end
   resources :drafts, only: [:index, :show, :edit, :update, :new, :create] do
     member do
+      post :open_joining
       post :start
       post :add_participant
       post :pick_list_size

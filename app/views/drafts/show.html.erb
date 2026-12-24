@@ -1,5 +1,5 @@
 <%= turbo_stream_from @draft %>
-<% if @draft.status == DraftStatus.pending %>
+<% if @draft.unstarted? %>
   <%= render "pending" %>
 <% else %>
   <%= turbo_stream_from @draft, current_user %>

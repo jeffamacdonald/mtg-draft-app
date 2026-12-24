@@ -45,6 +45,12 @@ RSpec.describe "Draft availability", type: :request do
       expect(draft_date.responses.where(user:).pluck(:response)).to eq(["maybe"])
     end
 
+    it "still saves answers once the draft is open for joining" do
+      draft.update!(status: DraftStatus.joinable)
+      patch draft_availability_path(draft), params: { responses: { draft_date.id => "yes" } }
+      expect(draft_date.responses.where(user:).pluck(:response)).to eq([ "yes" ])
+    end
+
     it "ignores invalid answers" do
       patch draft_availability_path(draft), params: { responses: { draft_date.id => "perhaps" } }
       expect(draft_date.responses.count).to eq(0)

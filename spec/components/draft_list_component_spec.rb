@@ -36,6 +36,15 @@ RSpec.describe DraftListComponent, type: :component do
     expect(html.css("#drafts-spectate").text).to include("#{draft.name} (completed)")
   end
 
+  it "lists pending and joinable drafts in the join tab, marking the ones that aren't open yet" do
+    pending_draft = draft_with(status: DraftStatus.pending)
+    joinable = draft_with(status: DraftStatus.joinable)
+
+    links = render_inline(described_class.new(user:)).css("#drafts-join a").map { |link| link.text.strip }
+
+    expect(links).to contain_exactly("#{pending_draft.name} (not open yet)", joinable.name)
+  end
+
   it "orders each section newest first" do
     older = draft_with(status: DraftStatus.active, participant: user)
     newer = draft_with(status: DraftStatus.active, participant: user)

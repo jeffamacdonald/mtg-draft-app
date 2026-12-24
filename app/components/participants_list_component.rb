@@ -7,7 +7,7 @@ class ParticipantsListComponent < ViewComponent::Base
   end
 
   def can_manage?
-    draft.status == DraftStatus.pending && draft.owner == @current_user
+    draft.unstarted? && draft.owner == @current_user
   end
 
   def can_remove?(draft_participant)

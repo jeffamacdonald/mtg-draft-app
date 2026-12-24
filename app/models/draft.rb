@@ -47,6 +47,7 @@ class Draft < ApplicationRecord
   enum :status, DraftStatus.all.zip(DraftStatus.all).to_h
 
   scope :pending, -> { where(status: DraftStatus.pending) }
+  scope :unstarted, -> { where(status: DraftStatus.unstarted) }
   scope :with_full_associations, -> {
     includes(
       :cube,
@@ -57,6 +58,10 @@ class Draft < ApplicationRecord
       ]
     )
   }
+
+  def unstarted?
+    DraftStatus.unstarted.include?(status)
+  end
 
   def set_participant_positions!
     draft_participants.shuffle.each.with_index do |participant, i|
